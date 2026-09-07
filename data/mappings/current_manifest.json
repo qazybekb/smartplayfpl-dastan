@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "release_id": "mapping-2026-08-10-ce3e9eb5b754",
-  "generated_at": "2026-08-10T19:39:44.175232+00:00",
-  "canonical_sha256": "ce3e9eb5b754dc0268d0f52f375cbe609fd3b6d798103e241828026a4690ff83",
+  "release_id": "mapping-2026-09-07-efcb8ffa3704",
+  "generated_at": "2026-09-07T16:18:06.972820+00:00",
+  "canonical_sha256": "efcb8ffa3704ce3f80ae66c6cf29ca13ddddd1ff91dbd0413af5ec3ffe783702",
   "files": {
     "current_fpl_understat_players.csv": {
-      "sha256": "370670559214837706581414b61f118b68de695a76fa86dd04eb24df1d1ff1ad",
-      "bytes": 61152
+      "sha256": "21c461a2fc20de16de8a9299a4dab918bf1f4c126bb215f90d9e2d6f2421d71a",
+      "bytes": 63270
     },
     "current_fpl_understat_clubs.csv": {
-      "sha256": "9d722ecdf64634ef9150a5a0736ddc138afa384e56f6cbfc5d40c8f495b8948a",
-      "bytes": 1215
+      "sha256": "3ea516e482bc6f42891cd9170c3d53f3c86c2b3c55127363d999f6f042649942",
+      "bytes": 1228
     }
   },
   "coverage": {
     "players": {
-      "total": 1684,
-      "mapped": 1598,
-      "unmapped": 86,
-      "unique_understat_ids": 1597,
+      "total": 1738,
+      "mapped": 1686,
+      "unmapped": 52,
+      "unique_understat_ids": 1685,
       "shared_understat_ids": 1,
       "confidence": {
-        "HIGH": 1460,
+        "HIGH": 1534,
         "LOW": 6,
-        "MEDIUM": 132,
-        "NONE": 86
+        "MEDIUM": 146,
+        "NONE": 52
       }
     },
     "clubs": {
       "total": 30,
-      "mapped": 28,
-      "unmapped": 2
+      "mapped": 30,
+      "unmapped": 0
     },
     "reviewed_overrides": 3,
     "reviewed_club_overrides": 0

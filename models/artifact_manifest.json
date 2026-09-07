@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-08-10T20:36:09.072076+00:00",
+  "generated_at": "2026-09-07T17:08:28.513689+00:00",
   "model_version": "dastan",
   "public_version": "1.1.0",
   "production_source": {
@@ -10,8 +10,8 @@
     "equivalence": "all 38 runtime files are byte-for-byte copies of the production artifact contract at this commit"
   },
   "mapping_release": {
-    "release_id": "mapping-2026-08-10-ce3e9eb5b754",
-    "canonical_sha256": "ce3e9eb5b754dc0268d0f52f375cbe609fd3b6d798103e241828026a4690ff83"
+    "release_id": "mapping-2026-09-07-efcb8ffa3704",
+    "canonical_sha256": "efcb8ffa3704ce3f80ae66c6cf29ca13ddddd1ff91dbd0413af5ec3ffe783702"
   },
   "contract": {
     "files": 40,

@@ -252,7 +252,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 93100,111,Vestergaard,DEF,HIGH,mapped
 93264,643,Dier,DEF,HIGH,mapped
 93284,4068,Andone,FWD,HIGH,mapped
-93605,5680,Meunier,DEF,MEDIUM,mapped
+93605,5680,Meunier,DEF,HIGH,mapped
 94147,6851,Coady,DEF,HIGH,mapped
 94245,1678,Batshuayi,FWD,HIGH,mapped
 94926,1778,Ladapo,FWD,MEDIUM,mapped
@@ -274,7 +274,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 101178,843,Ward-Prowse,MID,HIGH,mapped
 101184,508,Chambers,DEF,HIGH,mapped
 101188,1823,Digne,DEF,HIGH,mapped
-101282,,Crooks,MID,NONE,unmapped
+101282,14761,Crooks,MID,HIGH,mapped
 101338,5248,Sabitzer,MID,HIGH,mapped
 101394,6932,Yokuslu,MID,HIGH,mapped
 101537,1208,Felipe Anderson,MID,HIGH,mapped
@@ -303,6 +303,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 106757,6542,Locadia,FWD,HIGH,mapped
 106760,1006,Shaw,DEF,HIGH,mapped
 106837,1234,Praet,MID,HIGH,mapped
+106921,2225,Rulli,GKP,MEDIUM,mapped
 107265,5544,Gunn,GK,HIGH,mapped
 107613,3491,Saïss,DEF,HIGH,mapped
 108053,8905,Townsend,DEF,HIGH,mapped
@@ -321,7 +322,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 109646,5590,Tosin,DEF,HIGH,mapped
 109745,5061,Arrizabalaga,GK,HIGH,mapped
 110504,695,Traoré,MID,HIGH,mapped
-110690,,Wilson,GKP,NONE,unmapped
+110690,14752,Wilson,GKP,MEDIUM,mapped
 110735,7699,Webster,DEF,HIGH,mapped
 110979,838,Mané,MID,HIGH,mapped
 111234,741,Pickford,GK,HIGH,mapped
@@ -349,6 +350,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 116643,3420,Fabinho,MID,HIGH,mapped
 118342,7047,Flekken,GK,HIGH,mapped
 118748,1250,M.Salah,MID,HIGH,mapped
+119090,335,Goretzka,MID,MEDIUM,mapped
 119471,76,Schär,DEF,HIGH,mapped
 119765,1379,Allan,MID,HIGH,mapped
 120202,7052,Weghorst,FWD,HIGH,mapped
@@ -388,7 +390,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 146610,7705,O'Connell,DEF,HIGH,mapped
 146941,2498,Laporte,DEF,HIGH,mapped
 147611,11360,Onuachu,FWD,HIGH,mapped
-147675,1790,Akpom,FWD,MEDIUM,mapped
+147675,1790,Akpom,FWD,HIGH,mapped
 148225,553,Martial,FWD,HIGH,mapped
 148508,7722,Trézéguet,MID,HIGH,mapped
 149065,9740,José Sá,GK,HIGH,mapped
@@ -422,6 +424,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 155197,8918,Lowe,DEF,HIGH,mapped
 155405,8719,Phillips,MID,HIGH,mapped
 155408,1789,Cook,MID,HIGH,mapped
+155465,126,Zetterer,GKP,MEDIUM,mapped
 155503,852,Woodman,GK,HIGH,mapped
 155511,4419,Armstrong,FWD,HIGH,mapped
 155529,8704,Rodák,GK,HIGH,mapped
@@ -443,7 +446,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 158983,8808,Endo,MID,LOW,mapped
 159506,725,Aina,DEF,HIGH,mapped
 159533,900,Adama,MID,HIGH,mapped
-160817,559,McNair,DEF,MEDIUM,mapped
+160817,559,McNair,DEF,HIGH,mapped
 160987,4764,Gbamin,MID,HIGH,mapped
 162651,1142,Samir,DEF,HIGH,mapped
 164011,9290,Diagne,FWD,HIGH,mapped
@@ -468,13 +471,13 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 167512,14099,O'Nien,DEF,HIGH,mapped
 167522,6526,Hugill,FWD,HIGH,mapped
 167767,689,Kenedy,DEF,HIGH,mapped
-167825,,Phillips,GKP,NONE,unmapped
+167825,14766,Phillips,GKP,MEDIUM,mapped
 167878,7714,Osborn,MID,HIGH,mapped
 167887,13728,Laurent,MID,HIGH,mapped
 167888,12762,Lumley,GK,HIGH,mapped
 168035,12549,Onyedinma,MID,HIGH,mapped
 168090,205,Dahoud,MID,HIGH,mapped
-168144,1045,Grimes,MID,MEDIUM,mapped
+168144,1045,Grimes,MID,HIGH,mapped
 168281,10757,McKenna,DEF,HIGH,mapped
 168399,7459,Norris,GK,HIGH,mapped
 168580,770,Pérez,MID,HIGH,mapped
@@ -509,10 +512,11 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 173271,7007,Caleta-Car,DEF,HIGH,mapped
 173514,1724,Success,FWD,HIGH,mapped
 173515,620,Iheanacho,FWD,HIGH,mapped
+173774,212,Elvedi,DEF,HIGH,mapped
 173807,1042,Davies,MID,HIGH,mapped
 173818,9406,Broadhead,MID,HIGH,mapped
 173821,1014,Roberts,MID,HIGH,mapped
-173878,,Dasilva,DEF,NONE,unmapped
+173878,14743,Dasilva,DEF,HIGH,mapped
 173879,702,Abraham,FWD,HIGH,mapped
 173904,6249,Sánchez,DEF,HIGH,mapped
 173954,6027,Riedewald,MID,HIGH,mapped
@@ -571,7 +575,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 192895,8089,Tierney,DEF,HIGH,mapped
 193111,7695,Cantwell,MID,HIGH,mapped
 193204,10766,Aribo,MID,HIGH,mapped
-193278,,Coyle,DEF,NONE,unmapped
+193278,14759,Coyle,DEF,HIGH,mapped
 193488,5612,El Ghazi,MID,HIGH,mapped
 193645,6273,Koch,DEF,HIGH,mapped
 194010,9679,Henry,DEF,HIGH,mapped
@@ -640,13 +644,13 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 204120,3645,Boscagli,DEF,HIGH,mapped
 204214,5136,Estupiñan,DEF,HIGH,mapped
 204480,5553,Rice,MID,HIGH,mapped
-204561,7783,Schlager,MID,MEDIUM,mapped
+204561,7783,Schlager,MID,HIGH,mapped
 204580,9680,Janelt,MID,HIGH,mapped
 204646,9749,Malen,MID,HIGH,mapped
 204676,9099,Zeqiri,FWD,HIGH,mapped
 204716,6326,Konaté,DEF,HIGH,mapped
 204727,5648,M.Sarr,DEF,HIGH,mapped
-204813,,Latibeaudiere,DEF,NONE,unmapped
+204813,14748,Latibeaudiere,DEF,MEDIUM,mapped
 204814,11815,Brereton Díaz,MID,HIGH,mapped
 204822,9675,O.Richards,DEF,HIGH,mapped
 204863,13134,Manning,DEF,HIGH,mapped
@@ -732,6 +736,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 218328,7208,Chukwueze,MID,HIGH,mapped
 218364,7075,Sosa,DEF,HIGH,mapped
 218430,9897,G.Montiel,DEF,HIGH,mapped
+218543,8325,Palacios,MID,HIGH,mapped
 218997,8582,Simms,FWD,HIGH,mapped
 219168,5232,Isak,FWD,HIGH,mapped
 219249,13206,O'Riley,MID,HIGH,mapped
@@ -803,7 +808,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 226597,5613,Gabriel,DEF,HIGH,mapped
 226944,5789,Kamara,MID,HIGH,mapped
 226956,9685,Roerslev,DEF,HIGH,mapped
-226965,,Torp,MID,NONE,unmapped
+226965,14746,Torp,MID,HIGH,mapped
 227127,5609,Bissouma,MID,HIGH,mapped
 227444,6174,Milenković,DEF,HIGH,mapped
 227560,6538,Etebo,MID,HIGH,mapped
@@ -819,7 +824,8 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 230251,9301,Dennis,FWD,HIGH,mapped
 230348,13060,Stewart,FWD,HIGH,mapped
 230376,13741,J.Arias,MID,HIGH,mapped
-230730,,Thomas-Asante,FWD,NONE,unmapped
+230650,10890,Di Gregorio,GKP,MEDIUM,mapped
+230730,14745,Thomas-Asante,FWD,HIGH,mapped
 231057,7762,Bellegarde,MID,HIGH,mapped
 231065,9678,Pinnock,DEF,HIGH,mapped
 231372,5962,Ndombele,MID,HIGH,mapped
@@ -850,7 +856,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 232859,10764,Spence,DEF,HIGH,mapped
 232881,9311,Leshabela,MID,HIGH,mapped
 232892,11728,Bassey,DEF,HIGH,mapped
-232905,,Millar,MID,NONE,unmapped
+232905,14764,Millar,MID,HIGH,mapped
 232917,7027,Muric,GK,HIGH,mapped
 232928,7438,Garner,MID,HIGH,mapped
 232937,8075,Williams,DEF,HIGH,mapped
@@ -874,11 +880,11 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 241157,7430,E.Royal,DEF,HIGH,mapped
 241231,6557,Beyer,DEF,HIGH,mapped
 241289,7216,Wilmot,DEF,HIGH,mapped
-241293,,Mason-Clark,MID,NONE,unmapped
+241293,14981,Mason-Clark,MID,HIGH,mapped
 241519,5360,McKennie,MID,HIGH,mapped
 242058,1304,Kean,FWD,HIGH,mapped
 242166,5759,Guendouzi,MID,HIGH,mapped
-242313,9011,Mingueza,DEF,MEDIUM,mapped
+242313,9011,Mingueza,DEF,HIGH,mapped
 242453,11720,Brown,FWD,HIGH,mapped
 242880,7240,B.Badiashile,DEF,HIGH,mapped
 242882,7268,Diakité,DEF,HIGH,mapped
@@ -886,12 +892,13 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 243016,8379,Mac Allister,MID,HIGH,mapped
 243298,11296,Gakpo,FWD,HIGH,mapped
 243345,10759,O'Brien,MID,HIGH,mapped
-243413,,Slater,MID,NONE,unmapped
+243413,14762,Slater,MID,HIGH,mapped
 243505,9284,Moder,MID,HIGH,mapped
 243526,9944,Gudmundsson,DEF,HIGH,mapped
 243557,6556,Diaby,MID,HIGH,mapped
 243568,7988,Gilmour,MID,HIGH,mapped
 243571,10292,Patterson,DEF,HIGH,mapped
+243951,12843,Thomas,MID,HIGH,mapped
 244042,10717,Muniz,FWD,HIGH,mapped
 244085,10749,Dembélé,MID,HIGH,mapped
 244262,11723,Doughty,DEF,HIGH,mapped
@@ -906,7 +913,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 244851,8497,Palmer,MID,HIGH,mapped
 244856,12073,Mengi,DEF,HIGH,mapped
 244858,9501,Carvalho,MID,HIGH,mapped
-244860,,Hackney,MID,NONE,unmapped
+244860,14769,Hackney,MID,HIGH,mapped
 244930,10761,Mighten,MID,HIGH,mapped
 244954,6221,Pau,DEF,HIGH,mapped
 245414,6686,Zaniolo,MID,HIGH,mapped
@@ -968,6 +975,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 433312,7908,Munetsi,MID,HIGH,mapped
 433590,9499,Drameh,DEF,HIGH,mapped
 433952,10975,Ramazani,MID,MEDIUM,mapped
+433969,12781,Suzuki,GKP,HIGH,mapped
 433979,9912,Archer,FWD,HIGH,mapped
 434024,9688,Gunnarsson,GK,HIGH,mapped
 434044,10052,Slicker,GK,HIGH,mapped
@@ -979,10 +987,11 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 436234,7338,Bryan,MID,HIGH,mapped
 436416,12043,Mandas,GKP,MEDIUM,mapped
 436680,13301,Stolarczyk,GK,HIGH,mapped
-436761,,Kitching,DEF,NONE,unmapped
+436761,14750,Kitching,DEF,MEDIUM,mapped
 436893,11745,J.Araujo,DEF,HIGH,mapped
 437468,6656,Sergio Gómez,DEF,HIGH,mapped
 437495,8715,Meslier,GK,HIGH,mapped
+437497,8190,Bard,DEF,MEDIUM,mapped
 437499,8853,Lacroix,DEF,HIGH,mapped
 437505,7148,Isidor,FWD,HIGH,mapped
 437626,9691,Tavares,DEF,HIGH,mapped
@@ -1001,7 +1010,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 439135,13459,Cashin,DEF,HIGH,mapped
 439485,8455,Martin,MID,HIGH,mapped
 439509,9746,Tzolis,MID,HIGH,mapped
-439668,,Eccles,MID,NONE,unmapped
+439668,14751,Eccles,MID,MEDIUM,mapped
 440089,8859,Damsgaard,MID,HIGH,mapped
 440120,10424,Chesters,MID,HIGH,mapped
 440148,10091,Morton,MID,HIGH,mapped
@@ -1020,8 +1029,9 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 441302,11807,Maatsen,DEF,HIGH,mapped
 441428,10187,Quansah,DEF,HIGH,mapped
 441455,11700,Vitinho,DEF,HIGH,mapped
+442299,13837,Affengruber,DEF,MEDIUM,mapped
 442335,10290,Kayembe,MID,HIGH,mapped
-442967,,Maeda,MID,NONE,unmapped
+442967,14772,Maeda,MID,HIGH,mapped
 443211,12291,Norrington-Davies,DEF,HIGH,mapped
 443261,13019,J.Clarke,MID,HIGH,mapped
 443296,9209,Corbeanu,MID,HIGH,mapped
@@ -1035,8 +1045,9 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 444463,7589,W.Fofana,DEF,HIGH,mapped
 444765,10721,Van den Berg,DEF,HIGH,mapped
 444884,7546,Elliott,MID,HIGH,mapped
-445028,,Morita,MID,NONE,unmapped
+445028,14982,Morita,MID,HIGH,mapped
 445044,6691,Kulusevski,MID,HIGH,mapped
+445087,8091,Araujo,DEF,HIGH,mapped
 445122,11707,J.Timber,DEF,HIGH,mapped
 445548,10453,Offiah,DEF,HIGH,mapped
 446008,6552,Mbeumo,MID,HIGH,mapped
@@ -1061,6 +1072,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 449781,8511,Jankewitz,MID,HIGH,mapped
 449871,9667,Onana,MID,HIGH,mapped
 449988,8778,Fábio Silva,FWD,HIGH,mapped
+450063,14376,Timber,MID,HIGH,mapped
 450070,9492,Summerville,MID,HIGH,mapped
 450072,,Sambo,DEF,NONE,unmapped
 450434,10804,Undav,FWD,HIGH,mapped
@@ -1070,11 +1082,11 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 450539,10205,Peart-Harris,MID,HIGH,mapped
 450542,9461,Rak-Sakyi,MID,HIGH,mapped
 450550,9916,Stevens,DEF,HIGH,mapped
-451284,,van Ewijk,DEF,NONE,unmapped
+451284,14742,van Ewijk,DEF,HIGH,mapped
 451302,12054,Bayindir,GK,HIGH,mapped
 451340,10806,Mitoma,MID,LOW,mapped
 451432,,David Carmo,DEF,NONE,unmapped
-451490,,Costinha,DEF,NONE,unmapped
+451490,14854,Costinha,DEF,HIGH,mapped
 454490,9887,Svoboda,DEF,MEDIUM,mapped
 454667,10301,Cajuste,MID,HIGH,mapped
 455084,8919,Davis,DEF,HIGH,mapped
@@ -1090,7 +1102,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 461025,11272,Butler-Oyedeji,FWD,HIGH,mapped
 461026,9741,Campbell,MID,HIGH,mapped
 461096,9082,Richardson,FWD,HIGH,mapped
-461102,8483,Thomas,DEF,MEDIUM,mapped
+461102,8483,Thomas,DEF,HIGH,mapped
 461188,11243,Humphreys,DEF,HIGH,mapped
 461195,8537,Cirkin,DEF,HIGH,mapped
 461199,11461,Mundle,MID,HIGH,mapped
@@ -1117,6 +1129,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 463067,6937,Georginio,MID,MEDIUM,mapped
 463210,11594,Charles,MID,HIGH,mapped
 463212,13092,Forbs,MID,HIGH,mapped
+463726,13456,Dedić,DEF,HIGH,mapped
 463748,9692,Hein,GK,HIGH,mapped
 463903,9752,Lindstrøm,MID,HIGH,mapped
 463936,10542,Gittens,MID,HIGH,mapped
@@ -1147,19 +1160,21 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 469130,11936,Lucca,FWD,HIGH,mapped
 469142,10807,Van Hecke,DEF,HIGH,mapped
 469247,10616,Iling Jr,MID,HIGH,mapped
+469266,8372,Gourna-Douath,MID,HIGH,mapped
 469272,9977,Tchaouna,MID,HIGH,mapped
 470294,10752,Gyabi,MID,HIGH,mapped
 470313,8117,Woltemade,FWD,HIGH,mapped
 470315,8401,Netz,DEF,HIGH,mapped
-470551,,Horníček,GKP,NONE,unmapped
+470551,14874,Horníček,GKP,HIGH,mapped
 471471,7278,Louza,MID,HIGH,mapped
+471551,,Azeez,MID,NONE,unmapped
 471798,13854,Slonina,GKP,MEDIUM,mapped
 471848,9540,Seriki,MID,HIGH,mapped
 472464,9359,Shoretire,MID,HIGH,mapped
 472713,8942,Hickey,DEF,HIGH,mapped
 472739,12760,Rushworth,GK,HIGH,mapped
 472769,11592,O’Reilly,MID,HIGH,mapped
-473284,,Tzolakis,GKP,NONE,unmapped
+473284,14758,Tzolakis,GKP,HIGH,mapped
 473341,7333,Okoli,DEF,HIGH,mapped
 473342,10001,McKinstry,MID,HIGH,mapped
 474120,11058,Enciso,MID,HIGH,mapped
@@ -1185,7 +1200,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 478969,11704,Ekdal,DEF,HIGH,mapped
 479683,11035,Marquinhos,MID,HIGH,mapped
 480455,8476,Branthwaite,DEF,HIGH,mapped
-480457,,Rudoni,MID,NONE,unmapped
+480457,14747,Rudoni,MID,HIGH,mapped
 481283,11488,Wright,GKP,MEDIUM,mapped
 481405,9682,Bidstrup,MID,HIGH,mapped
 481510,11367,Kristiansen,DEF,HIGH,mapped
@@ -1194,9 +1209,10 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 482158,11809,Bergström,GK,HIGH,mapped
 482442,9021,P.M.Sarr,MID,HIGH,mapped
 482609,9017,Gusto,DEF,HIGH,mapped
+482616,10016,Barcola,MID,HIGH,mapped
 482769,11378,Perrone,MID,HIGH,mapped
 482973,13778,Igor Jesus,FWD,HIGH,mapped
-483067,,Silva,DEF,NONE,unmapped
+483067,14859,Silva,DEF,HIGH,mapped
 483081,12756,R.Gomes,MID,HIGH,mapped
 483364,11369,Hegyi,GKP,MEDIUM,mapped
 483365,10172,Rowe,MID,HIGH,mapped
@@ -1220,6 +1236,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 487837,11242,Mubama,FWD,HIGH,mapped
 487838,10216,Hall,DEF,HIGH,mapped
 487968,11699,Al-Dakhil,DEF,HIGH,mapped
+487992,8872,Ruggeri,DEF,HIGH,mapped
 488024,9024,Yeremy,MID,HIGH,mapped
 488213,8875,Tolu,FWD,HIGH,mapped
 488404,9324,Pellistri,MID,HIGH,mapped
@@ -1240,6 +1257,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 490503,10072,Edozie,MID,HIGH,mapped
 490721,10140,H.Bueno,DEF,HIGH,mapped
 490881,12461,Collyer,MID,HIGH,mapped
+490884,,Cho,MID,NONE,unmapped
 490885,12474,Earthy,MID,HIGH,mapped
 491007,13094,D.Essugo,MID,HIGH,mapped
 491012,11984,Y. Chermiti,FWD,HIGH,mapped
@@ -1272,7 +1290,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 494543,11583,Ballard,FWD,HIGH,mapped
 494595,8397,Wirtz,MID,HIGH,mapped
 494779,12880,Grønbæk,MID,HIGH,mapped
-494928,,Sanchez,DEF,NONE,unmapped
+494928,8409,Sanchez,DEF,MEDIUM,mapped
 494950,,Cartwright,GKP,NONE,unmapped
 494960,13727,Hartman,DEF,HIGH,mapped
 495024,13582,Jay Robinson,FWD,HIGH,mapped
@@ -1281,6 +1299,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 495542,8109,Nkounkou,DEF,HIGH,mapped
 496178,12946,Dixon,DEF,HIGH,mapped
 496179,9306,Devine,MID,HIGH,mapped
+496181,13136,Norton-Cuffy,DEF,HIGH,mapped
 496185,10118,Gordon,MID,HIGH,mapped
 496208,11231,Doak,MID,HIGH,mapped
 496221,12409,Wharton,MID,HIGH,mapped
@@ -1293,6 +1312,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 497949,13740,Møller Wolfe,DEF,HIGH,mapped
 498016,13712,Roefs,GK,HIGH,mapped
 498046,10351,Oulad M'hand,MID,HIGH,mapped
+498444,11087,Chavarria,DEF,HIGH,mapped
 499167,13115,Nichols,DEF,HIGH,mapped
 499169,12272,Lewis-Skelly,MID,HIGH,mapped
 499175,11132,Nwaneri,MID,HIGH,mapped
@@ -1306,6 +1326,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 499726,13224,Olusesi,MID,HIGH,mapped
 499857,12561,Sharman-Lowe,GKP,MEDIUM,mapped
 500016,13403,Welington,DEF,HIGH,mapped
+500033,14502,Ángel,MID,MEDIUM,mapped
 500040,10024,Mosquera,DEF,HIGH,mapped
 500058,12455,Danns,FWD,HIGH,mapped
 500151,12905,Savona,DEF,HIGH,mapped
@@ -1313,8 +1334,8 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 500926,13239,Edwards,DEF,HIGH,mapped
 500957,,Destan,FWD,NONE,unmapped
 501284,11487,Olakigbe,MID,HIGH,mapped
-501390,,Núñez,MID,NONE,unmapped
-501459,,Sakamoto,MID,NONE,unmapped
+501390,14771,Núñez,MID,HIGH,mapped
+501459,14749,Sakamoto,MID,HIGH,mapped
 501770,10167,Nelson,DEF,HIGH,mapped
 501837,9958,Mosquera,DEF,HIGH,mapped
 501902,,Hughes,DEF,NONE,unmapped
@@ -1346,14 +1367,15 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 510663,8995,Ekitiké,FWD,HIGH,mapped
 511499,9780,Tel,MID,HIGH,mapped
 511783,11703,Zaroury,MID,HIGH,mapped
+512123,11344,Hadjam,DEF,MEDIUM,mapped
 512462,12014,O'Brien,DEF,HIGH,mapped
 513046,11317,Danilo,MID,HIGH,mapped
-513086,,Schuster,DEF,NONE,unmapped
+513086,14788,Schuster,DEF,HIGH,mapped
 513418,9156,Schade,MID,HIGH,mapped
 513433,11310,Gruda,MID,HIGH,mapped
 513466,11331,Röhl,MID,HIGH,mapped
 513527,13020,El Khannouss,MID,HIGH,mapped
-513545,,Sangaré,MID,NONE,unmapped
+513545,13917,Sangaré,MID,HIGH,mapped
 513588,12118,Donley,FWD,HIGH,mapped
 513834,11193,Moran,MID,HIGH,mapped
 514254,13364,Gómez,MID,HIGH,mapped
@@ -1363,7 +1385,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 514315,11133,Sousa,DEF,MEDIUM,mapped
 514356,10004,Lavia,MID,HIGH,mapped
 514362,12575,Ojinnaka,MID,MEDIUM,mapped
-514514,12434,Koumas,MID,MEDIUM,mapped
+514514,12434,Koumas,MID,HIGH,mapped
 514613,,Johnson,DEF,NONE,unmapped
 515024,10719,Harris,MID,HIGH,mapped
 515046,14425,Ellborg,GKP,HIGH,mapped
@@ -1397,7 +1419,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 519913,14272,Fletcher,MID,HIGH,mapped
 520295,11295,D.D.Fofana,FWD,HIGH,mapped
 521966,12581,Munroe,DEF,HIGH,mapped
-522047,13879,Muharemović,DEF,MEDIUM,mapped
+522047,13879,Muharemović,DEF,HIGH,mapped
 523700,9509,Jebbison,FWD,HIGH,mapped
 523705,12113,Tchatchoua,DEF,HIGH,mapped
 523957,11729,T.Bénie,FWD,HIGH,mapped
@@ -1416,6 +1438,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 532535,13304,Wilson-Brown,DEF,HIGH,mapped
 532605,11808,Andrey Santos,MID,HIGH,mapped
 533463,9662,O.Dango,MID,HIGH,mapped
+533646,,Osorio,MID,NONE,unmapped
 533710,13472,Morgan,FWD,MEDIUM,mapped
 534392,11810,Burstow,FWD,HIGH,mapped
 534836,11507,Patterson,DEF,MEDIUM,mapped
@@ -1433,24 +1456,26 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 536916,11362,Buonanotte,MID,HIGH,mapped
 537043,9409,Kesler Hayden,DEF,HIGH,shared_understat_id
 537403,11240,Young,MID,HIGH,mapped
+538007,14857,David,FWD,HIGH,mapped
 538207,9556,Osula,FWD,HIGH,mapped
 538210,11731,Brooks,MID,HIGH,mapped
 538638,,Bindon,DEF,NONE,unmapped
-539142,12955,Amenda,DEF,MEDIUM,mapped
+539142,12955,Amenda,DEF,HIGH,mapped
 539721,13219,McConville,DEF,HIGH,mapped
-540324,,Belloumi,MID,NONE,unmapped
+540324,14760,Belloumi,MID,HIGH,mapped
 541462,13344,Akinmboni,DEF,HIGH,mapped
 543158,12498,Barco,DEF,HIGH,mapped
 543295,13780,Milambo,MID,HIGH,mapped
-543968,,Emersonn,FWD,NONE,unmapped
+543968,14082,Emersonn,FWD,HIGH,mapped
 544877,11709,Kerkez,DEF,HIGH,mapped
 545477,12199,A.Murphy,DEF,HIGH,mapped
 545508,13258,O'Brien-Whitmarsh,MID,HIGH,mapped
-546600,,Van Oevelen,GKP,NONE,unmapped
+546600,14925,Van Oevelen,GKP,MEDIUM,mapped
 547027,9767,Diarra,MID,HIGH,mapped
 547037,13150,Fletcher,MID,HIGH,mapped
 547410,13722,H.Jones,MID,MEDIUM,mapped
 547676,13467,Fredricson,DEF,HIGH,mapped
+547686,12172,De Fougerolles,DEF,MEDIUM,mapped
 547692,13286,Rak-Sakyi,MID,HIGH,mapped
 547701,10184,Gray,MID,HIGH,mapped
 547716,12198,Parkinson,FWD,HIGH,mapped
@@ -1467,12 +1492,14 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 549653,,Bassette,FWD,NONE,unmapped
 549912,13717,Talbi,MID,HIGH,mapped
 549939,13816,Penders,GKP,MEDIUM,mapped
+549940,12336,Fofana,MID,HIGH,mapped
 550090,10169,Coppola,DEF,HIGH,mapped
 550141,,Mazilu,MID,NONE,unmapped
 550596,11300,Sadi,MID,HIGH,mapped
 550615,12573,George,MID,HIGH,mapped
 550839,10822,Odobert,MID,HIGH,mapped
 550864,10564,Yoro,DEF,HIGH,mapped
+551050,11911,Larsson,MID,HIGH,mapped
 551153,,Luís Hemir,FWD,NONE,unmapped
 551206,14281,Banel,MID,HIGH,mapped
 551210,13776,Hato,DEF,HIGH,mapped
@@ -1481,22 +1508,24 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 551230,11383,Renato Veiga,MID,HIGH,mapped
 551232,12418,Ribeiro,FWD,HIGH,mapped
 551262,,Markelo,FWD,NONE,unmapped
-551466,,García,FWD,NONE,unmapped
+551466,12035,García,FWD,HIGH,mapped
 551483,12168,A.Jimenez,DEF,HIGH,mapped
-551499,13279,Munoz,MID,MEDIUM,mapped
+551499,13279,Munoz,MID,HIGH,mapped
 552425,12251,Peck,MID,HIGH,mapped
 552427,13127,Lankshear,FWD,HIGH,mapped
-552946,,Hjertø-Dahl,MID,NONE,unmapped
+552946,14767,Hjertø-Dahl,MID,HIGH,mapped
 553299,14279,Takai,DEF,MEDIUM,mapped
 553746,13572,Shahar,DEF,MEDIUM,mapped
 553783,,Zambrano,MID,NONE,unmapped
+554054,14935,Braithwaite,DEF,HIGH,mapped
 554194,13185,Simpson-Pusey,DEF,HIGH,mapped
 554197,13719,Rigg,MID,HIGH,mapped
-554578,,Jaouen,GKP,NONE,unmapped
+554578,14876,Jaouen,GKP,MEDIUM,mapped
 554605,11943,Huijsen,DEF,HIGH,mapped
 556637,14127,Oriola,MID,HIGH,mapped
 556639,13196,Fitzgerald,MID,HIGH,mapped
-557012,,Walle Egeli,FWD,NONE,unmapped
+557012,14773,Walle Egeli,FWD,HIGH,mapped
+559152,14934,Gozo,MID,HIGH,mapped
 559610,14405,Bentt,MID,MEDIUM,mapped
 559684,13468,Moorhouse,MID,MEDIUM,mapped
 559962,13310,Jimoh,MID,HIGH,mapped
@@ -1504,7 +1533,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 560262,11504,Kroupi.Jr,FWD,HIGH,mapped
 560441,,Cuiabano,DEF,NONE,unmapped
 560552,14030,Kevin,MID,HIGH,mapped
-561245,11186,Rodríguez,FWD,MEDIUM,mapped
+561245,11186,Rodríguez,FWD,HIGH,mapped
 563324,13607,Clarke,DEF,MEDIUM,mapped
 564406,13718,Mayenda,FWD,HIGH,mapped
 564505,12273,Proctor,GKP,MEDIUM,mapped
@@ -1518,12 +1547,16 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 566213,14054,Mfuni,DEF,MEDIUM,mapped
 567119,13476,Mheuka,FWD,HIGH,mapped
 567121,13399,Knight,MID,HIGH,mapped
+568420,14775,Diomande,DEF,HIGH,mapped
 568791,12582,McKenna,GK,HIGH,mapped
 569014,12765,Da Silva Moreira,MID,HIGH,mapped
 569577,13869,Rowe,DEF,MEDIUM,mapped
 570241,12136,Ji-soo,DEF,LOW,mapped
 570526,12912,Bergvall,MID,HIGH,mapped
-571779,,Palacios,MID,NONE,unmapped
+570794,14770,Khalaili,DEF,HIGH,mapped
+571380,14858,Lynch,MID,MEDIUM,mapped
+571779,14352,Palacios,MID,HIGH,mapped
+572584,10485,Ouattara,DEF,HIGH,mapped
 572702,14504,Lamadrid,MID,MEDIUM,mapped
 573062,11164,Godo,MID,HIGH,mapped
 574398,12454,Umeh-Chibueze,MID,HIGH,mapped
@@ -1544,7 +1577,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 577016,12535,Acheampong,DEF,HIGH,mapped
 577114,13026,L.Guilherme,MID,HIGH,mapped
 577285,14193,George Hemmings,MID,HIGH,mapped
-577411,,Brau,DEF,NONE,unmapped
+577411,10566,Brau,DEF,MEDIUM,mapped
 577669,13716,Sadiki,MID,HIGH,mapped
 577725,12410,King,MID,HIGH,mapped
 577731,13221,Broggio,MID,HIGH,mapped
@@ -1559,6 +1592,7 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 586268,14168,Pécsi,GKP,MEDIUM,mapped
 586309,12916,Barry,FWD,HIGH,mapped
 587178,,Yasin,DEF,NONE,unmapped
+587982,,Bahoya,MID,NONE,unmapped
 588555,13410,Harrison,GKP,MEDIUM,mapped
 588793,13081,Kacurri,DEF,HIGH,mapped
 588796,13082,Kabia,MID,HIGH,mapped
@@ -1578,14 +1612,18 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 592031,12759,Minteh,MID,HIGH,mapped
 592662,13104,Yogane,MID,HIGH,mapped
 592736,13287,King,DEF,HIGH,mapped
+592740,14625,Cresswell,MID,MEDIUM,mapped
+592984,13078,Andrés,MID,MEDIUM,mapped
 593001,12047,Gonzalez,MID,HIGH,mapped
-593117,,Quenda,MID,NONE,unmapped
+593117,14923,Quenda,MID,HIGH,mapped
 593174,14356,Furo,FWD,HIGH,mapped
+595480,,Samba,MID,NONE,unmapped
 596042,14144,Morrison,MID,MEDIUM,mapped
 596047,13466,Obi,FWD,HIGH,mapped
 596054,13220,Edozie,MID,HIGH,mapped
 596777,11944,Dorgu,DEF,HIGH,mapped
 597320,13584,Harry Howell,MID,HIGH,mapped
+597462,14765,Herrington,DEF,HIGH,mapped
 599303,13532,Neave,FWD,HIGH,mapped
 600882,14073,Gray,FWD,MEDIUM,mapped
 601956,14257,Olagunju,DEF,MEDIUM,mapped
@@ -1593,23 +1631,25 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 604211,14277,Tutierov,MID,MEDIUM,mapped
 604988,13583,Simmonds,DEF,MEDIUM,mapped
 605319,14256,Rawlings,MID,MEDIUM,mapped
+605972,12779,Ahanor,DEF,MEDIUM,mapped
 606689,14217,Donovan,MID,HIGH,mapped
-606702,11545,Jacquet,DEF,MEDIUM,mapped
+606702,11545,Jacquet,DEF,HIGH,mapped
 606745,13080,Heaven,DEF,HIGH,mapped
 606774,13307,Rees-Dottin,FWD,HIGH,mapped
 606775,13242,Winterburn,MID,HIGH,mapped
 606798,13392,A. Garcia,DEF,HIGH,mapped
 606921,13387,Esse,MID,HIGH,mapped
+606930,12286,Mendy,DEF,HIGH,mapped
 607464,11281,Kayode,DEF,HIGH,mapped
 608181,14028,Tzimas,FWD,HIGH,mapped
-608227,,Stroud,MID,NONE,unmapped
+608227,14763,Stroud,MID,HIGH,mapped
 609640,12808,Amougou,MID,HIGH,mapped
 609873,12757,Armstrong,MID,HIGH,mapped
-610799,13725,Vuskovic,DEF,MEDIUM,mapped
+610799,13725,Vuskovic,DEF,HIGH,mapped
 611011,11980,Johnson,DEF,HIGH,mapped
 611134,13818,Paez,MID,MEDIUM,mapped
-611665,13427,Touré,MID,MEDIUM,mapped
-611695,,Yalcouye,MID,NONE,unmapped
+611665,13427,Touré,MID,HIGH,mapped
+611695,14856,Yalcouye,MID,HIGH,mapped
 611912,14112,Emenalo,MID,MEDIUM,mapped
 611917,13249,Williams-Barnett,MID,HIGH,mapped
 611920,13225,Hardy,DEF,HIGH,mapped
@@ -1619,16 +1659,18 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 612534,12397,Fredrick,DEF,MEDIUM,mapped
 612855,13792,I.Osman,MID,HIGH,mapped
 613120,13299,Brits,GK,HIGH,mapped
+613221,13051,Fernandez-Pardo,FWD,HIGH,mapped
 613467,12500,Okoduwa,DEF,HIGH,mapped
 613804,13723,Diouf,DEF,HIGH,mapped
 614071,13102,Manzambi,MID,MEDIUM,mapped
 614574,14374,Tóth.A,MID,HIGH,mapped
 616059,13378,Porter,GK,HIGH,mapped
 616065,14220,Salmon,DEF,MEDIUM,mapped
+616069,14999,Zepa,MID,MEDIUM,mapped
 616077,13872,Dowman,MID,HIGH,mapped
 616221,14410,Souza,DEF,HIGH,mapped
 616222,13380,Vitor Reis,DEF,HIGH,mapped
-616288,14097,McAidoo,MID,MEDIUM,mapped
+616288,14097,McAidoo,MID,HIGH,mapped
 617054,12033,Deivid,FWD,HIGH,mapped
 618027,14288,Carroll,DEF,MEDIUM,mapped
 618873,13469,Kone,MID,MEDIUM,mapped
@@ -1642,28 +1684,37 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 623095,13362,Yang,MID,HIGH,mapped
 623110,13710,Seung soo,MID,MEDIUM,mapped
 624773,13775,Estêvão,MID,HIGH,mapped
+624777,,Allan,MID,NONE,unmapped
 626464,13588,G.Nunes,MID,HIGH,mapped
+626751,13866,Ansah,FWD,MEDIUM,mapped
 626844,14478,Aleksić,MID,MEDIUM,mapped
+627221,12847,Cherif,FWD,MEDIUM,mapped
 628204,12633,Konak,MID,HIGH,mapped
 629068,14283,Graham,FWD,MEDIUM,mapped
 629397,,Andrews,MID,NONE,unmapped
 630664,13585,Jake Evans,MID,HIGH,mapped
 630699,14219,Mohamadou Kanté,MID,HIGH,mapped
+631000,13330,Vaz,FWD,MEDIUM,mapped
 631106,14285,Casey,FWD,MEDIUM,mapped
 631786,13262,Kusi-Asare,FWD,HIGH,mapped
-632794,13214,Bamba,MID,MEDIUM,mapped
+632794,13214,Bamba,MID,HIGH,mapped
 632822,13300,Harris,DEF,HIGH,mapped
-636852,,Steur,MID,NONE,unmapped
+636852,14875,Steur,MID,HIGH,mapped
+637238,12162,Bouaddi,MID,HIGH,mapped
+638411,12841,Methalie,DEF,MEDIUM,mapped
+638987,12733,Mbaye,MID,MEDIUM,mapped
 640108,,Antoñito C.,MID,NONE,unmapped
 640419,14134,Byfield,DEF,HIGH,mapped
 641221,13156,Pedro Lima,DEF,HIGH,mapped
 643135,13200,Fer López,MID,HIGH,mapped
 643426,14278,Benamar,DEF,MEDIUM,mapped
 643473,14179,Golambeckis,DEF,MEDIUM,mapped
+643970,14619,Lienou,DEF,MEDIUM,mapped
 645618,13870,Burrowes,MID,HIGH,mapped
 646243,14000,Harriman-Annous,MID,MEDIUM,mapped
 647671,13484,Mané,FWD,HIGH,mapped
 647681,13031,Leoni,DEF,MEDIUM,mapped
+647839,,Mouzakitis,MID,NONE,unmapped
 647850,14118,Kostoulas,FWD,HIGH,mapped
 647960,14282,Pimlott,MID,MEDIUM,mapped
 649208,13579,Monga,MID,HIGH,mapped
@@ -1671,15 +1722,18 @@ fpl_code,understat_player_id,fpl_player_name,fpl_position,confidence_level,mappi
 653481,14446,Alysson,MID,HIGH,mapped
 658013,14367,Stevens,MID,MEDIUM,mapped
 660392,12726,Uche,FWD,HIGH,mapped
+661313,,J.Angulo,FWD,NONE,unmapped
 661712,14057,D.Leon,DEF,MEDIUM,mapped
 661800,,McCarthy,DEF,NONE,unmapped
-661888,,Yirenkyi,MID,NONE,unmapped
+661888,14744,Yirenkyi,MID,HIGH,mapped
 664015,14265,Leon Routh,DEF,MEDIUM,mapped
 666607,14273,Alabi,MID,MEDIUM,mapped
 672492,14263,Drakes-Thomas,MID,HIGH,mapped
 678552,14215,DaCosta,MID,MEDIUM,mapped
 684268,,Shepherd,MID,NONE,unmapped
 685628,14394,Abbey,MID,HIGH,mapped
+690838,13810,Madjo,FWD,MEDIUM,mapped
+696104,14998,Ahoka,MID,MEDIUM,mapped
 699989,14460,Jocelin.T,MID,HIGH,mapped
-700308,,Yohanna,MID,NONE,unmapped
+700308,14855,Yohanna,MID,HIGH,mapped
 704232,14292,Brierley,MID,MEDIUM,mapped
