@@ -37,6 +37,33 @@ def _json(path: Path):
     return json.loads(path.read_text())
 
 
+# Early stopping records the best validation score as a decimal string in
+# learner.attributes.best_score. Prediction never reads it, and its last digits differ
+# between Apple silicon generations even when every tree, split and leaf is identical
+# (about 1e-11 between the release machine and an M1 CI runner). It is the only field
+# allowed to differ, and only within this relative tolerance; everything else in a
+# model file, best_iteration included, must match exactly.
+BEST_SCORE_RTOL = 1e-9
+
+
+def model_file_match(released: bytes, candidate: bytes) -> str:
+    """'identical' (same bytes), 'equivalent' (same except best_score noise) or 'different'."""
+    if released == candidate:
+        return "identical"
+    try:
+        a, b = json.loads(released), json.loads(candidate)
+        a_attrs = a["learner"]["attributes"]
+        b_attrs = b["learner"]["attributes"]
+        a_score = float(a_attrs.pop("best_score"))
+        b_score = float(b_attrs.pop("best_score"))
+    except (KeyError, TypeError, ValueError):
+        return "different"
+    if a != b:
+        return "different"
+    tolerance = BEST_SCORE_RTOL * max(1.0, abs(a_score), abs(b_score))
+    return "equivalent" if abs(a_score - b_score) <= tolerance else "different"
+
+
 def _model_files() -> list[str]:
     names: list[str] = []
     for pos in POSITIONS:
@@ -145,17 +172,25 @@ def main() -> int:
             raise SystemExit("retrained model produced incoherent minutes outputs")
 
         delta = np.abs(released_xpts - candidate_xpts)
-        exact_models = sum(
-            (released_models / filename).read_bytes()
-            == (candidate_dir / filename).read_bytes()
+        matches = [
+            model_file_match(
+                (released_models / filename).read_bytes(),
+                (candidate_dir / filename).read_bytes(),
+            )
             for filename in _model_files()
-        )
+        ]
+        exact_models = matches.count("identical")
+        equivalent_models = exact_models + matches.count("equivalent")
         released_scores = _scores(released_out)
         candidate_scores = _scores(candidate_out)
 
         print(f"xgboost: {xgboost.__version__}")
         print(f"holdout rows: {len(holdout):,}")
         print(f"model files byte-identical: {exact_models}/{len(_model_files())}")
+        print(
+            "model files identical apart from early-stopping best_score noise: "
+            f"{equivalent_models}/{len(_model_files())}"
+        )
         print(f"bucket calibration identical: {calibration_matches}")
         print(f"minutes calibration identical: {minutes_matches}")
         print(f"release blend weights: {released_blend}")
@@ -185,7 +220,7 @@ def main() -> int:
 
         if args.strict:
             strict_failures = []
-            if exact_models != len(_model_files()):
+            if equivalent_models != len(_model_files()):
                 strict_failures.append("model files")
             if not calibration_matches:
                 strict_failures.append("bucket calibration")

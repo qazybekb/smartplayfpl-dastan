@@ -45,8 +45,14 @@ python -m dastan.verify        # reload the released weights and score them
 
 The dependency versions are pinned because XGBoost minor versions can fit different
 trees from the same data and seed. CPU architectures can also produce numerically
-different, quality-equivalent trees. The published artefacts and reproduction check
-use Python 3.12 and XGBoost 3.2.0.
+different trees. The published artefacts and reproduction check use Python 3.12 and
+XGBoost 3.2.0 on Apple silicon (arm64), where a retrain reproduces every tree,
+calibration, blend weight and prediction exactly at any thread count; CI checks exactly
+that (on another Apple chip only the early-stopping `best_score` record differs, in its
+eleventh digit). On x86-64 Linux this release's retrain lands
+just outside the 0.0106 quality tolerance (-0.0107 on all players, +0.0044 on starters),
+so CI reports that comparison without gating on it. See
+[RETRAINING.md](docs/RETRAINING.md#cross-platform-reproduction).
 
 Predicting:
 

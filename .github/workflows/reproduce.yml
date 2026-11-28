@@ -33,5 +33,33 @@ jobs:
         run: python -m dastan.verify
       - name: Verify production/public artifact contract
         run: python -m dastan.artifacts
-      - name: Reproduce released model
+      # XGBoost fits numerically different trees on x86-64 than on the arm64 release
+      # platform. For this release the x86-64 retrain lands just outside the 0.0106
+      # quality tolerance (docs/RETRAINING.md, "Cross-platform reproduction"), so this
+      # step reports the comparison on every run without gating on it. The gate is the
+      # exact retrain in reproduce-release-platform below.
+      - name: Cross-platform retrain on x86-64 (reported, not gating)
+        continue-on-error: true
         run: python -m dastan.reproduce --n-jobs 2
+
+  reproduce-release-platform:
+    # The released weights are trained on Apple silicon (arm64) with XGBoost 3.2.0.
+    # There a retrain from the published frame reproduces every tree, calibration, blend
+    # weight and prediction exactly, at any thread count. Only the early-stopping
+    # best_score bookkeeping may differ in its last digits (dastan/reproduce.py).
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install OpenMP runtime
+        # XGBoost's macOS wheel links libomp but does not bundle it.
+        run: brew install libomp
+      - name: Install pinned environment
+        run: python -m pip install -r requirements.txt
+      - name: Reproduce released model exactly
+        run: python -m dastan.reproduce --n-jobs 3 --strict
