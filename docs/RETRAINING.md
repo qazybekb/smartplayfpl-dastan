@@ -8,18 +8,32 @@ reviewed data/model release.
 Do not retrain from memory. Do not overwrite `data/` or `models/` while exploring.
 Candidate data belongs under `.cache/`; candidate models belong under `experiments/`.
 
+For A4 and later, a data release also has to pass these before anything is trained: the
+frozen position priors in `dastan/rebuild/v14_features.PRIORS` must equal what the new
+frame fits (the builder aborts otherwise; re-freeze them deliberately, never implicitly),
+and `python -m unittest tests.test_a4` must pass.
+
 ## Release modes
 
 | release | data cutoff | training | fitting holdout | target |
 |---|---:|---:|---:|---|
-| mid-season 2026-27 | GW19 | through GW15 | GW16-19 | 2026-27 |
+| **published (A4)** | GW11 | through GW3 | GW4-11 | 2026-27 |
+| next mid-season | GW19 | through GW15 | GW16-19 | 2026-27 |
 | end of 2026-27 | GW38 | through GW30 | GW31-38 | 2027-28 |
 
+A mid-season plan's holdout defaults to the last four gameweeks, and may start earlier
+(`--holdout-start`). The published A4 release does: the holdout also fits the minutes
+calibration, which refuses fewer than 300 rows per position (12 bins × 25), and
+goalkeepers have about 75 rows a gameweek, so GW8-11 held 299. The right answer was more
+data, not a lower floor; GW4-11 holds 589 goalkeeper rows and keeps GW1-3 in training.
+
 The plan is generated from `data/season_registry.json`; these windows are not spread
-through Python constants. Check them at any time:
+through Python constants. The registry's `published_retraining_plan` is the A4 plan.
+Check any plan at any time:
 
 ```bash
 python -m dastan.release plan
+python -m dastan.release plan --mode midseason --season 2026-27 --through-gw 11 --holdout-start 4
 python -m dastan.release plan --mode midseason --season 2026-27 --through-gw 19
 python -m dastan.release plan --mode annual --season 2026-27
 ```
@@ -40,6 +54,22 @@ python -m dastan.mappings
 python -m dastan.artifacts
 python -m dastan.verify
 ```
+
+## Reproducing the published weights
+
+`python -m dastan.train` with no arguments trains the published plan from the checked-in
+frame (CPU, seed 42, XGBoost 3.2.0, about two minutes on 12 cores) and writes
+the 40-file contract to `models/` by default; pass `--out` to keep it elsewhere.
+On the release platform it reproduces **37 of the 38 production runtime files byte for
+byte**: every head, `feature_cols.json`, `bucket_calibration.json`, `blend.json`,
+`minutes_calibration.json` and `tuned_params.json`. The exception is
+`train_metadata.json`, which records its own timestamp and environment, so it can never be
+identical. `python -m dastan.reproduce --strict` makes that comparison mandatory.
+
+Missing values are kept as NaN (`--missing-policy nan`, the default). `--missing-policy
+zero` is the previous recipe, kept so that old artifact sets can be rebuilt and scored the
+way they were trained; the policy is written to `train_metadata.json` and read back by
+`dastan.predictor.Dastan`.
 
 ## Gate 1: mappings
 
@@ -62,8 +92,11 @@ python -m dastan.mappings
 
 New-season data preparation fails closed until every current club has an Understat
 identity. It is normal for promoted clubs to be `awaiting_understat` before Understat
-publishes the season, but it is not permissible to train through that state. As of
-this release Coventry City and Hull City are the two expected pending clubs.
+publishes the season, but it is not permissible to train through that state. In the
+current operational release all 30 club-registry rows are mapped. A promoted club also
+needs its FPL name in `dastan.rebuild.features.FPL_TO_UNDERSTAT` (Coventry City, Hull
+City and Ipswich Town were added for A4): without it the club's `team_*` features join
+to nothing and the build still "succeeds".
 
 Frozen assignments are used for all released seasons. For the immediate active
 season, `dastan.mappings.assignments_for_seasons()` derives assignments from stable
@@ -100,7 +133,7 @@ the data nor trains a model:
 ```bash
 python -m dastan.release prepare \
   --mode midseason --season 2026-27 --through-gw 19 \
-  --candidate-dir .cache/releases/midseason-2026-27-gw19
+  --candidate-dir .cache/releases/midseason-2026-27-gw19   # add --holdout-start N to widen the holdout
 ```
 
 Review `dastan_release_candidate.json`, including per-season row/GW/fixture coverage,

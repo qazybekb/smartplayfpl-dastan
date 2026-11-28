@@ -26,10 +26,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import data, seasons
+from . import __version__, data, seasons
 from .minutes import build_payload as build_minutes_payload
 from .minutes import rows_from_artifacts as minutes_rows_from_artifacts
-from .model import POSITIONS, fit_position
+from .model import (
+    DEFAULT_MISSING_POLICY,
+    MISSING_POLICIES,
+    POSITIONS,
+    fit_position,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "models"
@@ -46,9 +51,13 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--data-dir", type=Path, default=data.DATA)
+    ap.add_argument("--missing-policy", choices=MISSING_POLICIES, default=DEFAULT_MISSING_POLICY,
+                    help="nan (A4 release): keep gaps missing; zero: the v13 recipe")
     ap.add_argument("--mode", choices=("annual", "midseason"))
     ap.add_argument("--season")
     ap.add_argument("--through-gw", type=int)
+    ap.add_argument("--holdout-start", type=int,
+                    help="mid-season only: first holdout gameweek (default: last four)")
     ap.add_argument(
         "--accepted-manifest",
         type=Path,
@@ -60,8 +69,10 @@ def main() -> int:
         plan = (
             seasons.published_plan()
             if args.mode is None and args.season is None and args.through_gw is None
+            and args.holdout_start is None
             else seasons.make_plan(
-                args.mode or "annual", season=args.season, through_gw=args.through_gw
+                args.mode or "annual", season=args.season, through_gw=args.through_gw,
+                holdout_start=args.holdout_start,
             )
         )
     except ValueError as exc:
@@ -97,7 +108,9 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     calibration, blend_w, per_pos = {}, {}, {}
     for pos in POSITIONS:
-        models, cal, w = fit_position(train, val, feats, pos, args.n_jobs, args.seed)
+        models, cal, w = fit_position(
+            train, val, feats, pos, args.n_jobs, args.seed, args.missing_policy
+        )
         calibration[pos], blend_w[pos] = cal, w
 
         models["p60"].save_model(str(args.out / f"p60_{pos}.json"))
@@ -121,7 +134,7 @@ def main() -> int:
     (args.out / "minutes_calibration.json").write_text(
         json.dumps(
             build_minutes_payload(
-                minutes_rows_from_artifacts(args.out, val, feats),
+                minutes_rows_from_artifacts(args.out, val, feats, args.missing_policy),
                 f"{plan.data_season} GW{plan.holdout[0]}-{plan.holdout[1]} packaging holdout",
             ),
             indent=2,
@@ -137,9 +150,10 @@ def main() -> int:
                  f"Learned GKP direct weight: {blend_w['GKP']}."),
     }, indent=2) + "\n")
     (args.out / "train_metadata.json").write_text(json.dumps({
-        "name": "Dastan",
-        "version": "1.1.0",
+        "name": "Dastan A4",
+        "version": __version__,
         "model_version": "dastan",
+        "missing_policy": args.missing_policy,
         "target_season": plan.target_season,
         "public_name": "Dastan",
         "public_repo": "https://github.com/qazybekb/smartplayfpl-dastan",

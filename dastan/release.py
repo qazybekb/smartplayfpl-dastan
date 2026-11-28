@@ -37,6 +37,13 @@ INPUT_FILES = {
 }
 
 
+def _holdout_start(plan_data: dict) -> int | None:
+    """Only a mid-season plan may choose its holdout start; annual plans are fixed."""
+    if plan_data.get("mode") != "midseason" or not plan_data.get("holdout"):
+        return None
+    return int(plan_data["holdout"][0])
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -183,6 +190,7 @@ def accept_candidate(
         str(plan_data.get("mode")),
         season=str(plan_data.get("data_season")),
         through_gw=int(plan_data.get("available_through_gw")),
+        holdout_start=_holdout_start(plan_data),
     )
     current = inspect_candidate(manifest_path.parent, plan)
     if _without_times(candidate) != _without_times(current):
@@ -226,6 +234,7 @@ def register_release(
         str(plan_data.get("mode")),
         season=str(plan_data.get("data_season")),
         through_gw=int(plan_data.get("available_through_gw")),
+        holdout_start=_holdout_start(plan_data),
     )
     verify_accepted_manifest(manifest_path, data_dir, plan)
     current = seasons.load_registry()
@@ -308,7 +317,10 @@ def promote(source: Path, production_commit: str, *, apply: bool = False) -> Non
 
 def _plan_from_args(args: argparse.Namespace) -> seasons.RetrainingPlan:
     return seasons.make_plan(
-        args.mode, season=args.season, through_gw=args.through_gw
+        args.mode,
+        season=args.season,
+        through_gw=args.through_gw,
+        holdout_start=args.holdout_start,
     )
 
 
@@ -320,6 +332,11 @@ def main() -> int:
         command.add_argument("--mode", choices=("annual", "midseason"), default="annual")
         command.add_argument("--season")
         command.add_argument("--through-gw", type=int)
+        command.add_argument(
+            "--holdout-start",
+            type=int,
+            help="mid-season only: first holdout gameweek (default: last four gameweeks)",
+        )
         if name == "prepare":
             command.add_argument("--candidate-dir", type=Path, required=True)
     accept = sub.add_parser("accept")
@@ -361,6 +378,7 @@ def main() -> int:
             str(plan_data.get("mode")),
             season=str(plan_data.get("data_season")),
             through_gw=int(plan_data.get("available_through_gw")),
+        holdout_start=_holdout_start(plan_data),
         )
         verify_accepted_manifest(args.manifest, args.data_dir, plan)
         print(f"accepted data contract is intact for {plan.run_id}")

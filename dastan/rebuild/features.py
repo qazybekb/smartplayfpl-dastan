@@ -3,6 +3,17 @@
 The rolling feature definitions originate in OpenFPL and are used here under its
 MIT licence. Dastan adds availability history, defensive-contribution history,
 congestion, targets, and deadline anchoring.
+
+The A4 release repairs the defects of the earlier frame listed in docs/DATA.md (the main
+ones below) and appends the 102 frame-level A4 features (`v14_features`; the four snapshot flags are added by `dastan.data.load`):
+
+* Understat player matches that FPL says were played but Understat never published stay
+  missing instead of being counted as 0 (`us_*` windows, `us_player_missing_5`);
+* team, opponent and league-rank windows are as of the gameweek deadline, not each
+  fixture's kickoff, and stay present through an Understat outage;
+* FPL published no `starts` for 2022-23 GW1-15 (0 for everyone): missing, not 0;
+* `ar_opp_*` windows are missing before DefCon existed (2025-26);
+* promoted clubs resolve to their Understat names.
 """
 
 from __future__ import annotations
@@ -14,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 from .. import data
+from . import v14_features, v14_frame
 
 WINDOWS = [1, 3, 5, 10, 38]
 POSITION_BASE_RATES = {
@@ -31,6 +43,11 @@ FPL_TO_UNDERSTAT = {
     "Spurs": "Tottenham",
     "West Brom": "West Bromwich Albion",
     "Wolves": "Wolverhampton Wanderers",
+    # FPL's full names for the clubs promoted into 2026-27; Understat uses the short ones.
+    # Without these a promoted club's team_* windows joined to nothing.
+    "Coventry City": "Coventry",
+    "Hull City": "Hull",
+    "Ipswich Town": "Ipswich",
 }
 PLAYER_FEATURES = {
     "total_points": "fpl_points",
@@ -101,6 +118,43 @@ DEFENSIVE_STATS = [
     "tackles",
 ]
 DC_THRESHOLD = {"DEF": 10, "MID": 12, "FWD": 12, "GKP": 99}
+
+# Understat's per-match player stats. A player who did not play has no Understat row and
+# genuinely 0 of each; a player who PLAYED but whose match Understat never published is
+# unknown. Filling the second case with 0 dragged every rolling window toward zero.
+UNDERSTAT_PLAYER_COLUMNS = (
+    "us_shots", "us_xG", "us_xA", "us_xGChain", "us_xGBuildup", "us_key_passes",
+)
+# FPL's own xG/xA. They are never zero-filled: before 2022-23 GW16 FPL published none (or the
+# archive stores 0.0 for everyone), and the v14 builder treats those weeks as missing.
+V14_PLAYER_INPUTS = ("expected_goals", "expected_assists")
+
+
+def understat_uncollected_mask(frame: pd.DataFrame) -> pd.DataFrame:
+    """Per Understat column: True where the player played but the value is missing.
+
+    Call BEFORE any blanket fillna(0): afterwards the two cases are indistinguishable.
+    """
+    columns = [c for c in UNDERSTAT_PLAYER_COLUMNS if c in frame.columns]
+    if not columns or "minutes" not in frame.columns:
+        return pd.DataFrame(index=frame.index)
+    played = pd.to_numeric(frame["minutes"], errors="coerce").fillna(0) > 0
+    return pd.DataFrame(
+        {c: played & pd.to_numeric(frame[c], errors="coerce").isna() for c in columns},
+        index=frame.index,
+    )
+
+
+def restore_uncollected_understat(frame: pd.DataFrame, mask: pd.DataFrame) -> pd.DataFrame:
+    """Put NaN back on uncollected played matches after a blanket fillna(0).
+
+    Rolling means (`shift(1).rolling(w, min_periods=1).mean()`) skip NaN, so each window
+    averages the matches Understat did publish; a window with none stays NaN.
+    """
+    for column in mask.columns:
+        if column in frame.columns and bool(mask[column].any()):
+            frame.loc[mask[column], column] = np.nan
+    return frame
 
 
 def fpl_to_understat(name: str) -> str:
@@ -425,10 +479,32 @@ def _prepare_team_matches(team_matches: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def apply_deadline_team_state(frame: pd.DataFrame, understat_raw: pd.DataFrame) -> pd.DataFrame:
+    """Replace team_*/opp_*/status ranks with their as-of-deadline values."""
+    keys = v14_features.SIDE
+    sides = v14_features.fixture_sides(frame[keys + ["kickoff_time", "us_opponent"]])
+    sides_us = v14_features.attach_understat(sides, understat_raw)
+    scores = (
+        frame[["season", "fixture", "fpl_h_score", "fpl_a_score"]]
+        .drop_duplicates(["season", "fixture"])
+        .rename(columns={"fpl_h_score": "team_h_score", "fpl_a_score": "team_a_score"})
+    )
+    state = v14_features.deadline_team_state(sides_us, scores)
+    repaired = [c for c in state.columns if c not in keys]
+    index = frame.index
+    out = frame.drop(columns=[c for c in repaired if c in frame.columns]).merge(
+        state, on=keys, how="left", validate="many_to_one"
+    )
+    if len(out) != len(index):
+        raise RuntimeError("deadline team state changed the row count")
+    out.index = index
+    return out
+
+
 def build_feature_frame(
     player_matches: pd.DataFrame, team_matches: pd.DataFrame
 ) -> pd.DataFrame:
-    """Build the 304-column release-schema frame from canonical raw matches."""
+    """Build the A4 release-schema frame (406 columns) from canonical raw matches."""
     required = {
         "season",
         "gameweek",
@@ -471,14 +547,31 @@ def build_feature_frame(
         )
         .astype(str)
     )
+    # The fill below turns "unknown" into 0. Keep what must stay unknown: the real FPL result
+    # (the league table needs it when Understat has no match), FPL's own xG/xA, and which
+    # Understat matches a player played in but Understat never published.
+    for source, target in (("team_h_score", "fpl_h_score"), ("team_a_score", "fpl_a_score")):
+        frame[target] = pd.to_numeric(frame.get(source), errors="coerce")
+    for column in V14_PLAYER_INPUTS:
+        if column not in frame:
+            frame[column] = np.nan
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    uncollected = understat_uncollected_mask(frame)
     for column in PLAYER_NUMERIC:
         if column not in frame:
             frame[column] = 0.0
         frame[column] = pd.to_numeric(frame[column], errors="coerce").fillna(0.0)
+    frame = restore_uncollected_understat(frame, uncollected)
+    frame["us_missing"] = (
+        uncollected["us_xG"].astype(float) if "us_xG" in uncollected.columns else 0.0
+    )
     for column in DEFENSIVE_STATS + ["starts"]:
         if column not in frame:
             frame[column] = np.nan
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    # FPL published no `starts` for 2022-23 GW1-15 (0 for every player). Zero there means
+    # "unknown"; rolling it as 0 made ar_starts_* read "never starts" until GW26.
+    frame.loc[v14_features.blank_starts_gameweeks(frame), "starts"] = np.nan
 
     duplicate_keys = frame.duplicated(["season", "gameweek", "fixture", "fpl_code"])
     if duplicate_keys.any():
@@ -488,6 +581,9 @@ def build_feature_frame(
 
     print("  computing player rolling features", flush=True)
     frame, _ = compute_player_rolling(frame)
+    frame["us_player_missing_5"] = v14_features.us_player_missing_5(frame)
+    understat_raw = team_matches.copy()      # before the zero-fill below: gaps stay gaps
+    understat_raw["date"] = pd.to_datetime(understat_raw["date"], utc=True, errors="coerce")
     teams = _prepare_team_matches(team_matches)
     teams = build_opponent_lookup(teams)
     ranks = compute_league_ranks(teams)
@@ -541,6 +637,11 @@ def build_feature_frame(
         validate="many_to_one",
     ).drop(columns=["understat_team", "_merge_date"], errors="ignore")
 
+    # Team, opponent and league-rank windows as of the DEADLINE. The OpenFPL-style join above
+    # anchors them to each fixture's kickoff (24% of team-fixtures saw same-gameweek results)
+    # and blanks every team feature when Understat has no row for the match itself.
+    frame = apply_deadline_team_state(frame, understat_raw)
+
     print("  computing Dastan feature families", flush=True)
     frame = add_availability_features(frame)
     frame["is_home_num"] = frame["is_home"].astype(int)
@@ -552,7 +653,12 @@ def build_feature_frame(
     frame["target_bucket"] = _assign_bucket(frame["target_points"])
     frame = frame.rename(columns={"clearances_blocks_interceptions": "cbit"})
     frame = add_dastan_features(frame)
+    # DefCon did not exist before 2025-26: the opponent windows built from it are unknown.
+    frame = v14_features.mask_pre_defcon_opponent_windows(frame)
     frame = data.anchor_to_deadline(frame)
+    # Not covered by the default history prefixes, but it is a rolling window like the rest.
+    frame = data.anchor_to_deadline(frame, ["us_player_missing_5"])
+    frame = v14_frame.add_v14_features(frame, understat_raw)
     data.assert_deadline_anchored(frame)
 
     release_columns = list(pd.read_parquet(data.FRAME).columns)

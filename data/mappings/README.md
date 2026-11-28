@@ -13,7 +13,7 @@ training snapshot overwrite newer production identities.
 
 | file | ownership and purpose |
 |---|---|
-| `fpl_understat_training_snapshot.csv` | immutable 1,564-player snapshot present in `features.parquet` |
+| `fpl_understat_training_snapshot.csv` | immutable 1,681-player snapshot present in `features.parquet` |
 | `fpl_understat_training_assignments.csv` | exact season/gameweek intervals in which those IDs were attached to training rows |
 | `fpl_understat_identity_audit.csv` | public evidence for three manually checked historical identities |
 | `fpl_understat_players.csv` | audited historical Dastan population recommended when reproducing/rebuilding model-era data |
@@ -60,9 +60,9 @@ data-builder path for adding a season; do not extend the frozen assignment CSV b
 
 ## Coverage and reverse joins
 
-The immutable training snapshot contains 1,564 FPL codes and 1,561 unique Understat
+The immutable training snapshot contains 1,681 FPL codes and 1,678 unique Understat
 IDs. Three IDs are shared across six historical FPL-code rows, including the two
-release errors above. The corrected historical map has 1,563 unique Understat IDs;
+release errors above. The corrected historical map has 1,680 unique Understat IDs;
 its remaining shared ID represents two FPL spellings of Kaine Kesler-Hayden.
 
 The operational release retains historical registry rows so old seasons remain
@@ -70,7 +70,7 @@ rebuildable. Filter/join its current-season projection via `fpl_understat_curren
 Join from FPL to Understat on `fpl_code`; reverse joins are not globally one-to-one,
 so handle `mapping_status == "shared_understat_id"` explicitly.
 
-`understat_id` is an identity key, not one of the model's 286 features. Unmapped rows
+`understat_id` is an identity key, not one of the model's 392 features. Unmapped rows
 remain null and follow the normal missing-data policy.
 
 ## Verify and refresh

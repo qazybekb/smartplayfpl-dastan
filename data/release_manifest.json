@@ -1,31 +1,31 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-08-08T21:33:41.479496+00:00",
+  "generated_at": "2026-11-28T18:09:08.918422+00:00",
   "files": {
     "season_registry.json": {
-      "bytes": 1784,
-      "sha256": "72bb66a1e1187d053d4298f5710a4042208e3592d953ae445028549a5d4782a0"
+      "bytes": 2263,
+      "sha256": "eaf62c41a1d9c96d63af93e46d03c78b27120e40af96c286031f37398cbf3f2c"
     },
     "source_pins.json": {
       "bytes": 430,
       "sha256": "ace448af63ee190b26609d8d8735419151f8159e23aa74dd4b5fbbd4f798abc8"
     },
     "features.parquet": {
-      "bytes": 38697486,
-      "sha256": "dcf8411d458e7b99b15472975280cf855e15de22070022fad6fce0f76f3f299c",
-      "rows": 163072,
-      "columns": 304
+      "bytes": 52427491,
+      "sha256": "758727b3c742f415c4c13082c8e421074eee39d306515cbc6e763a97ac2cc19f",
+      "rows": 170308,
+      "columns": 406
     },
     "pre_deadline_ep_next.parquet": {
-      "bytes": 371135,
-      "sha256": "f0087b83c279ab9655751b78f2a2fbac492d41e434346ba447e145cf1917fb4b",
-      "rows": 142173,
+      "bytes": 292230,
+      "sha256": "4712da043135a458fe8387d018e9bca38392c7e7994fa4d3d09a34d635e685fa",
+      "rows": 149368,
       "columns": 10
     },
     "pre_deadline_signals.parquet": {
-      "bytes": 448316,
-      "sha256": "1a0b4f4565f6097f6efb0c03a6e351742d88cd71671c5d900adcd28bc7436a54",
-      "rows": 137982,
+      "bytes": 489511,
+      "sha256": "5afd2b831278114eea603b1acd5c3977f069bdd8ba2c31eeb23591ada927b605",
+      "rows": 145177,
       "columns": 16
     },
     "openfpl_predictions.csv": {
@@ -41,27 +41,27 @@
       "columns": 5
     },
     "players.csv": {
-      "bytes": 181778,
-      "sha256": "05272b638312ba0202be56ee436ba756ac2625a70300eed032cf30d5f3e71a97",
-      "rows": 4717,
+      "bytes": 206730,
+      "sha256": "ea3d117b7ae40353feabfd563f2cb5b999cf1c84c9cef4c371d7b4ac75ffeaec",
+      "rows": 5391,
       "columns": 5
     },
     "mappings/fpl_understat_training_snapshot.csv": {
-      "bytes": 86087,
-      "sha256": "e4f31547c76c5470ce1223adc476cc1f9fc2a9a97114c656f3fbe447f8d894d6",
-      "rows": 1564,
+      "bytes": 91748,
+      "sha256": "6f14996f43bcf90234d8fa3681f443697fc1fafc30d54781f732af35c57d7ab6",
+      "rows": 1681,
       "columns": 7
     },
     "mappings/fpl_understat_training_assignments.csv": {
-      "bytes": 117844,
-      "sha256": "3d8e22693569f1eb1cd72d49cb827b01b6d2fdb778e5b63c4a155e291f1da948",
-      "rows": 4199,
+      "bytes": 135837,
+      "sha256": "df1a657ab2026ab4677a9ee0a561b0a8eba1670a9a012a8185e5bf67633244a2",
+      "rows": 4833,
       "columns": 6
     },
     "mappings/fpl_understat_players.csv": {
-      "bytes": 86036,
-      "sha256": "04d6f38c0b722960036db02a77625acdf08e3022c687709bd615c41ef61a8e7f",
-      "rows": 1564,
+      "bytes": 91697,
+      "sha256": "927269587bc9642d02f16e740b5173a72e4e4216643b3b2c24ed2b9de14cce8a",
+      "rows": 1681,
       "columns": 7
     },
     "mappings/fpl_understat_identity_audit.csv": {

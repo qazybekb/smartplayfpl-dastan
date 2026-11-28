@@ -32,7 +32,7 @@ import pandas as pd
 
 from . import data
 from .metrics import auc, brier, collapse_to_player_gameweek, score
-from .model import POSITIONS, fit_position, predict
+from .model import DEFAULT_MISSING_POLICY, POSITIONS, design_matrix, fit_position, predict
 
 ROOT = Path(__file__).resolve().parent.parent
 SEEDS = (42, 7, 2026)
@@ -45,6 +45,8 @@ BLOCKS = [
     ("2025-26 GW23-30", "2025-26", 22, (23, 30), (19, 22), "discovery"),
     ("2025-26 GW31-38", "2025-26", 30, (31, 38), (27, 30), "discovery"),
 ]
+PRIMARY_ARM = "a4"
+BASE_FEATURE_COUNT = 286   # the v13 features, the first 286 of the shipped list
 BASELINES = {"FPL ep_next": "ep_next", "last GW points": "player_fpl_points_1",
              "rolling-5 points": "player_fpl_points_5", "price": "value"}
 BASELINE_KIND = {name: "rank_only" if name == "price" else "point_forecast"
@@ -90,8 +92,11 @@ def block_split(full: pd.DataFrame, season: str, train_max_gw: int, es: tuple):
     return df, pool[~vm].copy(), pool[vm].copy()
 
 
-def run_arm(train, val, test, feats, seeds, n_jobs):
+def run_arm(train, val, test, feats, seeds, n_jobs, missing_policy=DEFAULT_MISSING_POLICY):
     """Train at each seed and average the predictions.
+
+    `missing_policy` is applied to fitting and scoring alike: "nan" keeps gaps missing (A4),
+    "zero" fills them with 0.0 (the v13 recipe).
 
     Averaging rather than reporting a single seed: the seed-to-seed range of this
     objective is 0.0106, which is larger than most real feature effects, so a
@@ -104,8 +109,8 @@ def run_arm(train, val, test, feats, seeds, n_jobs):
             t = test[test["position"].eq(pos)]
             if t.empty or train[train["position"].eq(pos)].empty:
                 continue
-            models, cal, w = fit_position(train, val, feats, pos, n_jobs, sd)
-            X = t[feats].fillna(0.0).to_numpy()
+            models, cal, w = fit_position(train, val, feats, pos, n_jobs, sd, missing_policy)
+            X = design_matrix(t, feats, missing_policy)
             frames.append(pd.DataFrame({
                 "season": t["season"].to_numpy(), "gameweek": t["gameweek"].to_numpy(),
                 "fpl_code": t["fpl_code"].to_numpy(),
@@ -141,10 +146,18 @@ def main() -> int:
     base, shipped = data.feature_sets(full, data.SHIPPED_CANDIDATES)
     core = [column for column in json.loads(CORE_FEATURES.read_text())
             if column in full.columns]
-    arms = {"v13": shipped, "v13 - availability": base, "v12": core}
+    # (features, missing policy). "a4" is the release. "v13 recipe" is the previous release's
+    # 286 features with zero-fill, trained on the same repaired data, so the difference
+    # between the two arms is the A4 feature families and the NaN policy, not the data.
+    arms = {
+        PRIMARY_ARM: (shipped, "nan"),
+        "a4 - availability": (base, "nan"),
+        "v13 recipe": (shipped[:BASE_FEATURE_COUNT], "zero"),
+        "v12": (core, "zero"),
+    }
     blocks = [block for block in BLOCKS if args.scope == "all" or block[-1] == "clean"]
-    print(f"v13 {len(shipped)} features | no availability {len(base)} | "
-          f"v12 recipe {len(core)} | seeds {seeds}\n")
+    print(f"A4 {len(shipped)} features | no availability {len(base)} | "
+          f"v13 recipe {BASE_FEATURE_COUNT} | v12 recipe {len(core)} | seeds {seeds}\n")
 
     out: dict = {}
     for label, season, tmax, test_gws, es, tag in blocks:
@@ -164,14 +177,14 @@ def main() -> int:
         }
         predictions = {}
 
-        for arm, feats in arms.items():
-            pf = run_arm(tr, va, te, feats, seeds, args.n_jobs)
+        for arm, (feats, policy) in arms.items():
+            pf = run_arm(tr, va, te, feats, seeds, args.n_jobs, policy)
             predictions[arm] = pf
             block["arms"][arm] = {c: score(pf, "pred", c) for c in ("all", "starters")}
             o = block["arms"][arm]["all"]
             print(f"  {arm:28} obj {o['obj']:.4f}  spearman {o['spearman']:.4f}  "
                   f"mae {o['mae']:.3f}", flush=True)
-            if arm == "v13":
+            if arm == PRIMARY_ARM:
                 y = (pf["minutes"] >= 60).astype(int)
                 block["p60"] = {"auc": round(auc(y, pf["p60"]), 4),
                                 "brier": round(brier(y, pf["p60"]), 4),
@@ -195,7 +208,7 @@ def main() -> int:
             if len(d) < 100:
                 continue
             keys = ["season", "gameweek", "fpl_code"]
-            ours = predictions["v13"].merge(d[keys], on=keys, validate="one_to_one")
+            ours = predictions[PRIMARY_ARM].merge(d[keys], on=keys, validate="one_to_one")
             kind = BASELINE_KIND[name]
             comparison = {
                 "kind": kind,
@@ -214,7 +227,7 @@ def main() -> int:
             # Retain the historical key so existing consumers can migrate without
             # mistaking an old unpaired result for this exact-row comparison.
             if col == "ep_next":
-                block["v13_on_ep_next_rows"] = comparison["dastan"]
+                block["a4_on_ep_next_rows"] = comparison["dastan"]
             o = comparison["baseline"]["all"]
             print(f"  {name:28} obj {o['obj']:.4f}  spearman {o['spearman']:.4f}  "
                   f"rows {len(d):,}" +
@@ -225,8 +238,9 @@ def main() -> int:
         report = {
             "schema_version": 2,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "benchmark_id": "dastan-clean-walk-forward-v13",
-            "model": {"features": len(shipped), "seeds": list(seeds)},
+            "benchmark_id": "dastan-clean-walk-forward-a4",
+            "model": {"features": len(shipped), "seeds": list(seeds),
+                      "missing_policy": "nan", "headline_arm": PRIMARY_ARM},
             "protocol": {
                 "grain": "player-gameweek",
                 "metric_aggregation": "compute within gameweek, then average",

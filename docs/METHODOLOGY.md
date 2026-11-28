@@ -59,7 +59,7 @@ Every number in this repository is reported for two populations:
 
 | cohort | who | what it measures |
 |---|---|---|
-| **all** | every player in the pool | ~62% recorded zero minutes, so this rewards knowing **who will not play** |
+| **all** | every player in the pool | ~59% recorded zero minutes, so this rewards knowing **who will not play** |
 | **starters** | played 60+ minutes | much harder, much noisier — **who you were actually choosing between** |
 
 These behave differently and can disagree. A change that improves availability
@@ -175,3 +175,45 @@ Several earlier conclusions reversed sign entirely, including one family reporte
 −0.0084 that actually measures **+0.0171** and is now the strongest in the model.
 
 Before trusting a measurement, check what is doing the measuring.
+
+---
+
+## 9. A gap is not a zero
+
+The A4 release exists because of one defect and one policy.
+
+**The defect.** When a source did not publish a value, the old frame wrote 0 and then
+averaged it. Understat's outage in 2025-26 and 2026-27 turned roughly 2,600 played matches
+into "0 xG, 0 shots, 0 key passes" inside every player's rolling window, so the Understat
+signal read about a quarter low (ratio to FPL's own xG 0.77, against 1.12 in a complete
+season). The same family of error: FPL's `starts` and FPL xG are 0.0 for everyone in
+2022-23 GW1-15; DefCon windows were 0.0 before DefCon existed; `-1` meant both "no
+snapshot" and a real value. The repairs are listed in [DATA.md](DATA.md).
+
+**The policy.** Missing values reach XGBoost as missing: it learns a default direction
+for each split, so "no data" is a different input from "zero". The release declares this
+in `models/train_metadata.json` (`missing_policy`), and `dastan.model.design_matrix` is
+the only function that turns a frame into a matrix. Weights trained under one policy
+must be scored under the same one; scoring NaN-trained weights on zero-filled input is
+silently wrong. `Dastan` therefore takes the policy from the artifact's own metadata and
+has no default of its own (metadata that predates the field means the v13 zero-fill).
+
+**What separating them showed.** Repairs alone moved nothing that can be told from noise
+(FEATURES.md, arms A0-A2). The gain, such as it is, came with the new families, and it
+is concentrated where the old frame was most broken. Do not read that as "NaN handling
+is worth X": the arms that isolate it are inside the noise.
+
+## 10. Selection, stated plainly
+
+Mapping each evaluation block to what it was used for in the A4 work:
+
+| block | use | status |
+|---|---|---|
+| 2024-25 GW15-38 | pooled summary viewed during selection; nothing tuned on it | clean in the sense of §5, not "never seen" |
+| 2025-26 GW23-38 | screened repeatedly | discovery |
+| 2026-27 GW5-11 | inspected repeatedly while choosing A4; the model was later *trained* on 2026-27 GW1-3 and early-stopped on GW4-11 | not a clean holdout; no accuracy claim rests on it |
+
+The frozen position priors and goal/xG calibrations inside the new features are fitted on
+2020-21..2023-24, so they are in-sample for those training rows and precede every
+evaluation block. A feature that is positive on the 2024-25 blocks and negative on the
+discovery blocks is reported with both, not averaged away.

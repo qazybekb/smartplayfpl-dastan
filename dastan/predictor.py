@@ -18,7 +18,14 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-from .model import POSITIONS, _pad, apply_bucket_calibration, compose
+from .model import (
+    POSITIONS,
+    _pad,
+    apply_bucket_calibration,
+    check_missing_policy,
+    compose,
+    design_matrix,
+)
 from .minutes import apply_curve
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +33,12 @@ MODELS = ROOT / "models"
 
 
 class Dastan:
-    """The released model: 36 inference artifacts, including coherent minutes."""
+    """The released model: 38 runtime artifacts, including coherent minutes.
+
+    `missing_policy` comes from `train_metadata.json`: A4 weights were trained with missing
+    values kept as NaN and must be scored the same way. Metadata that predates the field is
+    the v13 recipe, which zero-filled.
+    """
 
     def __init__(self, model_dir: Path | str = MODELS):
         self.dir = Path(model_dir)
@@ -37,6 +49,9 @@ class Dastan:
         self.minutes: dict = json.loads(
             (self.dir / "minutes_calibration.json").read_text()
         )["curve"]
+        meta_path = self.dir / "train_metadata.json"
+        meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+        self.missing_policy: str = check_missing_policy(meta.get("missing_policy", "zero"))
         self._cache: dict = {}
 
     def _load(self, name: str):
@@ -82,7 +97,7 @@ class Dastan:
             d = df[df["position"].eq(pos)]
             if d.empty:
                 continue
-            r = self.predict_position(d[self.features].fillna(0.0).to_numpy(), pos)
+            r = self.predict_position(design_matrix(d, self.features, self.missing_policy), pos)
             block = d.copy()
             block["xpts"] = r["xpts"]
             if with_parts:

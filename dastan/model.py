@@ -46,6 +46,28 @@ ROOT = Path(__file__).resolve().parent.parent
 HYPERPARAMS = ROOT / "models" / "hyperparameters.json"
 
 POSITIONS = ["GKP", "DEF", "MID", "FWD"]
+
+# How a missing feature value reaches XGBoost. The release declares its policy in
+# models/train_metadata.json ("missing_policy") and every consumer reads it from there:
+#   nan   missing stays missing; XGBoost learns a default direction per split (A4).
+#   zero  missing becomes 0.0 (the v13 recipe; a gap and a genuine zero are conflated).
+# The two are not interchangeable: weights trained under one must be scored under it.
+MISSING_POLICIES = ("nan", "zero")
+DEFAULT_MISSING_POLICY = "nan"
+
+
+def check_missing_policy(policy: str) -> str:
+    if policy not in MISSING_POLICIES:
+        raise ValueError(f"missing_policy must be one of {MISSING_POLICIES}, got {policy!r}")
+    return policy
+
+
+def design_matrix(frame: pd.DataFrame, feats: list[str], missing_policy: str) -> np.ndarray:
+    """The float matrix a model is fitted on or scores, under an explicit missing policy."""
+    values = frame[feats].astype(float)
+    if check_missing_policy(missing_policy) == "zero":
+        values = values.fillna(0.0)
+    return values.to_numpy()
 BUCKET_EDGES = [1, 3, 10]     # -> bands [0,1) [1,3) [3,10) [10,inf)
 MIN_ES = 50                   # below this, a conditional head early-stops on all rows
 
@@ -137,15 +159,18 @@ def fit_blend_weight(mb_val, dir_val, val_df, y_val, grid=np.arange(0.0, 0.55, 0
     return best_w
 
 
-def fit_position(train, val, feats, pos, n_jobs=8, seed=42):
+def fit_position(train, val, feats, pos, n_jobs=8, seed=42,
+                 missing_policy: str = DEFAULT_MISSING_POLICY):
     """Fit all five heads plus the calibration and blend weight for one position.
 
-    Returns (models, calibration, blend_weight). Positions are fitted independently:
+    Returns (models, calibration, blend_weight). `missing_policy` is how feature gaps are
+    handled for both fitting and the returned blend weight; score with the same policy.
+    Positions are fitted independently:
     a goalkeeper's points come from saves and clean sheets, a forward's from goals,
     and nothing about the mapping from features to points is shared between them.
     """
     t, v = train[train["position"].eq(pos)], val[val["position"].eq(pos)]
-    Xt, Xv = (d[feats].fillna(0.0).to_numpy() for d in (t, v))
+    Xt, Xv = (design_matrix(d, feats, missing_policy) for d in (t, v))
     yt, yv = t["target_points"].to_numpy(), v["target_points"].to_numpy()
     clf, reg, ces, res = params(n_jobs, seed)
 

@@ -1,7 +1,9 @@
 """Loading the frame, and the one correctness property it must satisfy.
 
-The training frame is one row per player per fixture, six seasons, 163,072 rows. It
-carries rolling historical features, the pre-deadline snapshot columns, and targets.
+The training frame is one row per player per fixture: six completed seasons plus the
+2026-27 gameweeks played so far (170,308 rows in the A4 release; the exact count is the
+season registry's `release_rows`). It carries rolling historical features, the
+pre-deadline snapshot columns, and targets.
 
 Everything here exists to protect a single invariant: **a feature vector may only
 contain information that existed at the deadline the squad was picked for.** That is
@@ -16,6 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .rebuild import v14_features, v14_frame
 from .seasons import load_registry
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,9 +73,12 @@ def anchor_to_deadline(df: pd.DataFrame, cols: list[str] | None = None) -> pd.Da
 
 def assert_deadline_anchored(df: pd.DataFrame, cols: list[str] | None = None) -> None:
     """One player, one deadline, one history. Raises if that is violated."""
+    check_v14 = cols is None
     if cols is None:
         cols = [c for c in df.columns if c.startswith(HISTORY_PREFIXES)]
     cols = [c for c in cols if c in df.columns]
+    if check_v14:
+        v14_frame.assert_history_features_anchored(df)
     dup = df[df.duplicated(["season", "gameweek", "fpl_code"], keep=False)]
     if dup.empty:
         return
@@ -102,6 +108,15 @@ EP = {"art": EP_NEXT, "on": ["season", "gameweek", "fpl_code"], "cols": ["ep_nex
 
 SHIPPED_CANDIDATES = ["availability"]
 
+# Columns that carry the availability snapshot, including the A4 flags derived from it.
+# The ablation arm removes all of them, not just the three raw `sig_*` columns.
+AVAILABILITY_COLUMNS = (
+    CANDIDATES["availability"]["cols"] + ["sig_chance_playing_clean", "snap_sig_missing"]
+)
+# Everything computed from FPL's `ep_next`. The "without ep_next" arm must drop all of them:
+# `ep_next_clean` is the same number with the -1 sentinel removed.
+EP_NEXT_COLUMNS = ("ar_ep_next", "ep_next_clean", "snap_ep_missing")
+
 
 def load(
     candidates=tuple(CANDIDATES),
@@ -110,10 +125,15 @@ def load(
 ) -> pd.DataFrame:
     """The frame with every snapshot artefact joined.
 
-    Missing values become **-1, never 0**. This matters more than it looks: 54,430
-    rows carry a genuine `ep_next` of exactly zero (FPL expecting nothing from a
-    player), and filling absent snapshots with 0 would teach the model that "we have
-    no data" and "FPL expects nothing" are the same event. They are not.
+    Raw snapshot columns keep the historical convention, **-1, never 0**: 54,430 rows
+    carry a genuine `ep_next` of exactly zero (FPL expecting nothing from a player), and
+    filling absent snapshots with 0 would teach the model that "we have no data" and "FPL
+    expects nothing" are the same event.
+
+    The -1 is still ambiguous (a genuine `ep_next` of -1.0 exists; `chance_playing` uses -1
+    for both "no snapshot" and "FPL silent"), so A4 adds four columns that separate the
+    cases: `snap_ep_missing`, `snap_sig_missing`, `ep_next_clean` and
+    `sig_chance_playing_clean`, which are NaN where there is no snapshot.
     """
     base = Path(data_dir) if data_dir is not None else DATA
     frame_path = base / FRAME.name
@@ -137,19 +157,43 @@ def load(
         for c in cols:
             df[c] = df[c].fillna(-1.0)
     df["ar_ep_next"] = df["ep_next"]
-    return df
+    return _add_snapshot_flags(df, base)
+
+
+def _add_snapshot_flags(df: pd.DataFrame, base: Path) -> pd.DataFrame:
+    """snap_*_missing, ep_next_clean, sig_chance_playing_clean (A4)."""
+    if not {"sig_chance_playing", "sig_status_risk", "ep_next"} <= set(df.columns):
+        return df                      # availability family not loaded: nothing to disambiguate
+    keys = ["season", "gameweek", "fpl_code"]
+    n0 = len(df)
+    ep = pd.read_parquet(base / EP_NEXT.name)[keys].drop_duplicates().assign(_ep=1)
+    sg = pd.read_parquet(base / SIGNALS.name)[keys].drop_duplicates().assign(_sg=1)
+    present = df[keys].merge(ep, on=keys, how="left").merge(sg, on=keys, how="left")
+    if len(present) != n0:
+        raise RuntimeError(f"snapshot presence join fanned out: {n0:,} -> {len(present):,}")
+    flags = v14_features.snapshot_flags(
+        ep_next=df["ep_next"], ep_present=present["_ep"].notna().to_numpy(),
+        chance_playing=df["sig_chance_playing"], status_risk=df["sig_status_risk"],
+        sig_present=present["_sg"].notna().to_numpy())
+    return pd.concat([df.drop(columns=[c for c in flags.columns if c in df.columns]), flags], axis=1)
 
 
 def feature_sets(df: pd.DataFrame, candidates=SHIPPED_CANDIDATES):
-    """(baseline features, baseline + the named candidate families)."""
-    base = [c for c in json.loads(FEATURE_COLS.read_text()) if c in df.columns]
-    extra = [c for n in candidates for c in CANDIDATES[n]["cols"]]
-    keep = [c for c in base if c not in extra]
-    return keep, keep + [c for c in extra if c in df.columns]
+    """(features without the availability family, all shipped features).
+
+    The A4 availability family is the three raw `sig_*` columns plus the two A4 columns
+    derived from the same snapshot (`sig_chance_playing_clean`, `snap_sig_missing`).
+    """
+    shipped = [c for c in json.loads(FEATURE_COLS.read_text()) if c in df.columns]
+    extra = set(AVAILABILITY_COLUMNS) if "availability" in candidates else set()
+    return [c for c in shipped if c not in extra], shipped
 
 
 def shipped_features(df: pd.DataFrame) -> list[str]:
-    """Exactly the 286 columns the released weights were trained on, in order."""
+    """Exactly the 392 columns the released weights were trained on, in order.
+
+    That is the 286 v13 features followed by the 106 A4 columns.
+    """
     cols = json.loads(FEATURE_COLS.read_text())
     missing = [c for c in cols if c not in df.columns]
     if missing:

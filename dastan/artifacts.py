@@ -9,7 +9,9 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .model import POSITIONS
+from . import __version__
+from .model import MISSING_POLICIES, POSITIONS
+from .rebuild import v14_features
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
@@ -44,6 +46,9 @@ PUBLIC_TRAINING_FILES = ["core_feature_cols.json", "hyperparameters.json"]
 RELEASE_FILES = sorted([*RUNTIME_FILES, *PUBLIC_TRAINING_FILES])
 PRODUCTION_REPOSITORY = "qazybekb/smartplayfplv2"
 PRODUCTION_ARTIFACT_DIRECTORY = "python/ml/model/artifacts/dastan_production"
+BASE_FEATURE_COUNT = 286   # the v13 features
+FEATURE_COUNT = BASE_FEATURE_COUNT + len(v14_features.V14_COLUMNS)   # 392
+PUBLIC_VERSION = __version__
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -67,8 +72,12 @@ def verify_directory(model_dir: Path = MODELS) -> dict:
     if missing:
         raise RuntimeError(f"Dastan artifact contract is missing: {missing}")
     features = json.loads((model_dir / "feature_cols.json").read_text(encoding="utf-8"))
-    if len(features) != 286 or len(features) != len(set(features)):
-        raise RuntimeError("feature_cols.json must contain 286 unique ordered features")
+    if len(features) != FEATURE_COUNT or len(features) != len(set(features)):
+        raise RuntimeError(
+            f"feature_cols.json must contain {FEATURE_COUNT} unique ordered features"
+        )
+    if features[BASE_FEATURE_COUNT:] != list(v14_features.V14_COLUMNS):
+        raise RuntimeError("feature_cols.json must end with the 106 A4 columns, in order")
     blend = json.loads((model_dir / "blend.json").read_text(encoding="utf-8"))
     weights = blend.get("per_position_direct_weight", {})
     if set(weights) != set(POSITIONS) or any(
@@ -97,11 +106,16 @@ def verify_directory(model_dir: Path = MODELS) -> dict:
         raise RuntimeError("train metadata must declare model_version=dastan")
     if metadata.get("scenario", {}).get("base_model") != "dastan_production":
         raise RuntimeError("train metadata is not bound to the promoted base model")
+    if metadata.get("missing_policy") not in MISSING_POLICIES:
+        raise RuntimeError(
+            f"train metadata must declare missing_policy in {MISSING_POLICIES}"
+        )
     return {
         "files": len(RELEASE_FILES),
         "runtime_files": len(RUNTIME_FILES),
         "features": len(features),
         "target_season": metadata.get("target_season"),
+        "missing_policy": metadata["missing_policy"],
     }
 
 
@@ -128,7 +142,7 @@ def build_manifest(
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model_version": "dastan",
-        "public_version": "1.1.0",
+        "public_version": PUBLIC_VERSION,
         "production_source": {
             "repository": PRODUCTION_REPOSITORY,
             "commit": production_commit,
@@ -161,7 +175,7 @@ def verify_manifest(model_dir: Path = MODELS, manifest_path: Path = MANIFEST) ->
         raise RuntimeError("unsupported model artifact manifest schema")
     if manifest.get("model_version") != "dastan" or manifest.get(
         "public_version"
-    ) != "1.1.0":
+    ) != PUBLIC_VERSION:
         raise RuntimeError("artifact manifest has an unexpected release version")
     production = manifest.get("production_source", {})
     if production.get("repository") != PRODUCTION_REPOSITORY or production.get(

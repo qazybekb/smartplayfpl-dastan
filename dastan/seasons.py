@@ -24,7 +24,7 @@ GAMEWEEKS = 38
 ANNUAL_HOLDOUT = (31, 38)
 MIDSEASON_DEFAULT_THROUGH_GW = 19
 MIDSEASON_HOLDOUT_GAMEWEEKS = 4
-MIDSEASON_MIN_THROUGH_GW = 12
+MIDSEASON_MIN_THROUGH_GW = 8  # the holdout only has to fit inside the active season
 
 
 def load_registry(path: Path = REGISTRY_PATH) -> dict:
@@ -131,6 +131,7 @@ def make_plan(
     *,
     season: str | None = None,
     through_gw: int | None = None,
+    holdout_start: int | None = None,
 ) -> RetrainingPlan:
     registry = load_registry()
     completed = tuple(str(value) for value in registry["completed_seasons"])
@@ -167,7 +168,13 @@ def make_plan(
             raise ValueError(
                 f"mid-season cutoff must be GW{MIDSEASON_MIN_THROUGH_GW}-GW{GAMEWEEKS - 1}"
             )
-        holdout = (cutoff - MIDSEASON_HOLDOUT_GAMEWEEKS + 1, cutoff)
+        # The default holdout is four gameweeks. A release may start it earlier when the
+        # minutes calibration needs more rows (it refuses fewer than 300 per position):
+        # the A4 release uses GW4-11 because GW8-11 held 299 goalkeeper rows.
+        start = cutoff - MIDSEASON_HOLDOUT_GAMEWEEKS + 1 if holdout_start is None else holdout_start
+        if not 2 <= start <= cutoff:
+            raise ValueError(f"mid-season holdout must start in GW2-GW{cutoff}, got GW{start}")
+        holdout = (start, cutoff)
         plan = RetrainingPlan(
             mode=mode,
             data_season=data_season,

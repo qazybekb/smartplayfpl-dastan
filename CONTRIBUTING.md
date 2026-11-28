@@ -47,7 +47,13 @@ should be expressed through `dastan/data.py` and documented with their provenanc
 - Use the three published seeds: 42, 7, and 2026.
 - Compare the effect with the measured 0.0061 keep margin.
 - Do not use a discovery or tuning window as confirmation evidence.
-- Preserve deadline anchoring and encode unavailable snapshot data as `-1`, not `0`.
+- Preserve deadline anchoring. Raw snapshot columns keep `-1` for "no snapshot" and are
+  accompanied by the A4 presence flags; a missing value in any other column stays NaN and
+  reaches XGBoost as NaN (`dastan.model.design_matrix`). Never write 0 for a value that
+  was not measured.
+- State the missing-value policy of every arm you compare. Weights are only comparable
+  with weights trained and scored under the same one.
+- Say which of your evaluation windows you looked at while choosing what to try.
 
 A useful negative result is welcome. Record what was tried, the exact window and seeds,
 and why it should remain rejected.

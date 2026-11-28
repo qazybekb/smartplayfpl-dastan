@@ -11,8 +11,9 @@ point for it. Its stored predictions cover 2025-26 GW1-24 under this regime:
     early stop   2024-25
     test         2025-26 GW1-24        18,173 player-fixtures
 
-Dastan is retrained here under exactly that regime. The released weights trained
-through 2025-26 GW30 and therefore cannot be scored on this window without leakage.
+Dastan (the A4 recipe: 392 features, missing values kept as NaN) is retrained here under
+exactly that regime. The released weights trained through 2026-27 GW3 and therefore
+cannot be scored on this window without leakage.
 OpenFPL and every Dastan seed are joined on the same fixture keys before scoring.
 
 The report also includes three checks a headline score should not hide:
@@ -39,7 +40,7 @@ import pandas as pd
 
 from . import data
 from .metrics import score, score_by_gameweek
-from .model import POSITIONS, fit_position, predict
+from .model import DEFAULT_MISSING_POLICY, POSITIONS, design_matrix, fit_position, predict
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "data" / "openfpl_predictions.csv"
@@ -220,7 +221,7 @@ def _train_dastan(
                 continue
             print(f"  fitting {position}...", flush=True)
             models, calibration, weights = fit_position(
-                train, valid, features, position, n_jobs, seed
+                train, valid, features, position, n_jobs, seed, DEFAULT_MISSING_POLICY
             )
             frames.append(
                 pd.DataFrame(
@@ -234,7 +235,7 @@ def _train_dastan(
                             models,
                             calibration,
                             weights,
-                            subset[features].fillna(0.0).to_numpy(),
+                            design_matrix(subset, features, DEFAULT_MISSING_POLICY),
                         ),
                         "actual": subset["target_points"].to_numpy(),
                         "minutes": subset["minutes"].fillna(0).to_numpy(),
@@ -381,6 +382,7 @@ def main() -> int:
         "model": {
             "name": "Dastan",
             "features": int(len(features)),
+            "missing_policy": DEFAULT_MISSING_POLICY,
             "seeds": list(seeds),
             "prediction_aggregation": "arithmetic mean across seeds",
         },

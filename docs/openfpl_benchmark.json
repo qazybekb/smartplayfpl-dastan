@@ -1,10 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-08-08T23:20:46.443374+00:00",
+  "generated_at": "2026-11-28T18:14:44.764450+00:00",
   "benchmark_id": "dastan-openfpl-2025-26-gw1-24",
   "model": {
     "name": "Dastan",
-    "features": 286,
+    "features": 392,
+    "missing_policy": "nan",
     "seeds": [
       42,
       7,
@@ -41,13 +42,13 @@
       "path": "data/openfpl_row_keys.csv",
       "sha256": "8d11c37a7f7134a93324fdac979d38c3136f8831d3f627dbed8a4eabc5b8b492"
     },
-    "data_release_manifest_sha256": "08111cac5252486192adfcc420c6a745f506777ab39b60297b0c3dbb7577830a",
-    "model_artifact_manifest_sha256": "d8255d355f819002fe9342a7a04f4e067be7fa2e60f98e6c59ede70e82136d36",
+    "data_release_manifest_sha256": "71bcc57af84a568f62d124e6689d2579566effd76ff067ddc784ae7c65accf94",
+    "model_artifact_manifest_sha256": "a20515a9fcb1b993b373d7e74840c0cc11ac2b4fa265e0572eb53b1d20c74167",
     "ep_next_source": "data/pre_deadline_ep_next.parquet",
     "code": {
       "benchmark_openfpl": {
         "path": "dastan/benchmark_openfpl.py",
-        "sha256": "73e39c7847950b0946514315b4a77995a74c961d2e798530ab6cfefd13537894"
+        "sha256": "67baa427f646adca05c1a7c08df6b59b4c54e736870e4577aeb753fb8fe3ca5b"
       },
       "metrics": {
         "path": "dastan/metrics.py",
@@ -55,11 +56,11 @@
       },
       "model": {
         "path": "dastan/model.py",
-        "sha256": "a2830cc7e0422dce72562ccc33d2ca4a0b12b5ab8ac0f1cf66e66f93034c48a8"
+        "sha256": "cb57112a6d4a0a51db2f41e6f3cc36aa7263f8458bb42a094f76bd5c46c727d8"
       },
       "data": {
         "path": "dastan/data.py",
-        "sha256": "9d6dd864959b06de474794188702eb9b37d23353439425763668bfcfb8319199"
+        "sha256": "35d1a4f2d21930f7c109a78ee6333eeadd465c3243beaf1f03b6c925174d810c"
       }
     }
   },
@@ -71,27 +72,27 @@
     "results": {
       "dastan": {
         "all": {
-          "obj": 0.5641,
-          "spearman": 0.7539,
-          "ndcg@10": 0.3744,
-          "mae": 0.9482,
-          "rmse": 1.9283,
-          "top10_overlap": 0.125,
-          "captain_in_top10": 0.25,
-          "mean_pred": 1.0883,
+          "obj": 0.556,
+          "spearman": 0.7533,
+          "ndcg@10": 0.3586,
+          "mae": 0.9598,
+          "rmse": 1.9288,
+          "top10_overlap": 0.1167,
+          "captain_in_top10": 0.125,
+          "mean_pred": 1.1045,
           "mean_actual": 1.2053,
           "gameweeks": 24,
           "rows": 18173
         },
         "starters": {
-          "obj": 0.2626,
-          "spearman": 0.1266,
-          "ndcg@10": 0.3987,
-          "mae": 2.3402,
-          "rmse": 3.397,
-          "top10_overlap": 0.1375,
-          "captain_in_top10": 0.25,
-          "mean_pred": 2.6596,
+          "obj": 0.2643,
+          "spearman": 0.1392,
+          "ndcg@10": 0.3893,
+          "mae": 2.3389,
+          "rmse": 3.3911,
+          "top10_overlap": 0.125,
+          "captain_in_top10": 0.125,
+          "mean_pred": 2.6631,
           "mean_actual": 3.84,
           "gameweeks": 24,
           "rows": 4938
@@ -128,18 +129,18 @@
     },
     "delta_dastan_minus_openfpl": {
       "all": {
-        "obj": 0.0597,
-        "spearman": 0.0578,
-        "ndcg@10": 0.0616,
-        "mae": -0.2189,
-        "rmse": -0.0883
+        "obj": 0.0516,
+        "spearman": 0.0572,
+        "ndcg@10": 0.0458,
+        "mae": -0.2073,
+        "rmse": -0.0878
       },
       "starters": {
-        "obj": 0.0062,
-        "spearman": -0.0068,
-        "ndcg@10": 0.0193,
-        "mae": 0.0209,
-        "rmse": 0.0359
+        "obj": 0.0079,
+        "spearman": 0.0058,
+        "ndcg@10": 0.0099,
+        "mae": 0.0196,
+        "rmse": 0.03
       }
     },
     "paired_gameweek_bootstrap": {
@@ -150,29 +151,29 @@
         "gameweeks": 24,
         "scope": "week-to-week variation with fitted predictions held fixed",
         "obj": {
-          "delta": 0.0597,
-          "lower": 0.0412,
-          "upper": 0.0798
+          "delta": 0.0515,
+          "lower": 0.0344,
+          "upper": 0.07
         },
         "spearman": {
-          "delta": 0.0578,
-          "lower": 0.0458,
-          "upper": 0.0736
+          "delta": 0.0573,
+          "lower": 0.0455,
+          "upper": 0.0727
         },
         "ndcg@10": {
-          "delta": 0.0616,
-          "lower": 0.0309,
-          "upper": 0.0934
+          "delta": 0.0458,
+          "lower": 0.0188,
+          "upper": 0.0737
         },
         "mae": {
-          "delta": -0.2189,
-          "lower": -0.2299,
-          "upper": -0.2083
+          "delta": -0.2073,
+          "lower": -0.2174,
+          "upper": -0.1972
         },
         "rmse": {
-          "delta": -0.0883,
-          "lower": -0.1071,
-          "upper": -0.072
+          "delta": -0.0878,
+          "lower": -0.1064,
+          "upper": -0.0719
         }
       },
       "starters": {
@@ -182,29 +183,29 @@
         "gameweeks": 24,
         "scope": "week-to-week variation with fitted predictions held fixed",
         "obj": {
-          "delta": 0.0062,
-          "lower": -0.0093,
-          "upper": 0.0224
+          "delta": 0.0078,
+          "lower": -0.0097,
+          "upper": 0.0257
         },
         "spearman": {
-          "delta": -0.0068,
-          "lower": -0.0238,
-          "upper": 0.0117
+          "delta": 0.0058,
+          "lower": -0.0128,
+          "upper": 0.0257
         },
         "ndcg@10": {
-          "delta": 0.0193,
-          "lower": -0.006,
-          "upper": 0.0446
+          "delta": 0.0099,
+          "lower": -0.0162,
+          "upper": 0.037
         },
         "mae": {
-          "delta": 0.0209,
-          "lower": -0.0035,
-          "upper": 0.04
+          "delta": 0.0196,
+          "lower": -0.0054,
+          "upper": 0.0399
         },
         "rmse": {
-          "delta": 0.0359,
-          "lower": 0.0089,
-          "upper": 0.0559
+          "delta": 0.03,
+          "lower": 0.0025,
+          "upper": 0.0513
         }
       }
     }
@@ -220,27 +221,27 @@
       "results": {
         "dastan": {
           "all": {
-            "obj": 0.5648,
-            "spearman": 0.7552,
-            "ndcg@10": 0.3744,
-            "mae": 0.959,
-            "rmse": 1.9422,
-            "top10_overlap": 0.125,
-            "captain_in_top10": 0.25,
-            "mean_pred": 1.1025,
+            "obj": 0.5566,
+            "spearman": 0.7546,
+            "ndcg@10": 0.3586,
+            "mae": 0.9704,
+            "rmse": 1.9427,
+            "top10_overlap": 0.1167,
+            "captain_in_top10": 0.125,
+            "mean_pred": 1.1185,
             "mean_actual": 1.222,
             "gameweeks": 24,
             "rows": 17888
           },
           "starters": {
-            "obj": 0.2628,
-            "spearman": 0.1268,
-            "ndcg@10": 0.3987,
-            "mae": 2.3405,
-            "rmse": 3.3984,
-            "top10_overlap": 0.1375,
-            "captain_in_top10": 0.25,
-            "mean_pred": 2.6631,
+            "obj": 0.2644,
+            "spearman": 0.1395,
+            "ndcg@10": 0.3893,
+            "mae": 2.3392,
+            "rmse": 3.3925,
+            "top10_overlap": 0.125,
+            "captain_in_top10": 0.125,
+            "mean_pred": 2.6665,
             "mean_actual": 3.8416,
             "gameweeks": 24,
             "rows": 4929
@@ -314,27 +315,27 @@
       "results": {
         "dastan": {
           "all": {
-            "obj": 0.5652,
-            "spearman": 0.7548,
-            "ndcg@10": 0.3757,
-            "mae": 0.9514,
-            "rmse": 1.9291,
-            "top10_overlap": 0.1292,
-            "captain_in_top10": 0.25,
-            "mean_pred": 1.0979,
+            "obj": 0.5569,
+            "spearman": 0.7539,
+            "ndcg@10": 0.36,
+            "mae": 0.9624,
+            "rmse": 1.9302,
+            "top10_overlap": 0.1167,
+            "captain_in_top10": 0.125,
+            "mean_pred": 1.112,
             "mean_actual": 1.2115,
             "gameweeks": 24,
             "rows": 17927
           },
           "starters": {
-            "obj": 0.2638,
-            "spearman": 0.1275,
-            "ndcg@10": 0.4002,
+            "obj": 0.2651,
+            "spearman": 0.1393,
+            "ndcg@10": 0.391,
             "mae": 2.3299,
-            "rmse": 3.3827,
-            "top10_overlap": 0.1417,
-            "captain_in_top10": 0.25,
-            "mean_pred": 2.6669,
+            "rmse": 3.3784,
+            "top10_overlap": 0.1292,
+            "captain_in_top10": 0.125,
+            "mean_pred": 2.6687,
             "mean_actual": 3.8326,
             "gameweeks": 24,
             "rows": 4905
@@ -408,20 +409,20 @@
       "results": {
         "dastan": {
           "all": {
-            "obj": 0.5641,
-            "spearman": 0.7539,
-            "ndcg@10": 0.3744,
-            "top10_overlap": 0.125,
-            "captain_in_top10": 0.25,
+            "obj": 0.556,
+            "spearman": 0.7533,
+            "ndcg@10": 0.3586,
+            "top10_overlap": 0.1167,
+            "captain_in_top10": 0.125,
             "gameweeks": 24,
             "rows": 18173
           },
           "starters": {
-            "obj": 0.2626,
-            "spearman": 0.1266,
-            "ndcg@10": 0.3987,
-            "top10_overlap": 0.1375,
-            "captain_in_top10": 0.25,
+            "obj": 0.2643,
+            "spearman": 0.1392,
+            "ndcg@10": 0.3893,
+            "top10_overlap": 0.125,
+            "captain_in_top10": 0.125,
             "gameweeks": 24,
             "rows": 4938
           }
@@ -478,9 +479,9 @@
         "results": {
           "dastan": {
             "rows": 10902,
-            "mae": 0.2657,
-            "rmse": 0.5832,
-            "bias": 0.2657
+            "mae": 0.284,
+            "rmse": 0.5964,
+            "bias": 0.284
           },
           "openfpl": {
             "rows": 10902,
@@ -496,9 +497,9 @@
         "results": {
           "dastan": {
             "rows": 4562,
-            "mae": 1.0883,
-            "rmse": 1.3813,
-            "bias": 0.8744
+            "mae": 1.094,
+            "rmse": 1.3915,
+            "bias": 0.8859
           },
           "openfpl": {
             "rows": 4562,
@@ -514,9 +515,9 @@
         "results": {
           "dastan": {
             "rows": 1112,
-            "mae": 1.1584,
-            "rmse": 1.4416,
-            "bias": -0.8827
+            "mae": 1.1794,
+            "rmse": 1.4567,
+            "bias": -0.8776
           },
           "openfpl": {
             "rows": 1112,
@@ -532,9 +533,9 @@
         "results": {
           "dastan": {
             "rows": 1597,
-            "mae": 5.0293,
-            "rmse": 5.7562,
-            "bias": -5.0287
+            "mae": 5.0067,
+            "rmse": 5.7391,
+            "bias": -5.0047
           },
           "openfpl": {
             "rows": 1597,
@@ -553,9 +554,9 @@
           "results": {
             "dastan": {
               "rows": 3475,
-              "mae": 0.3028,
-              "rmse": 0.6166,
-              "bias": 0.3028
+              "mae": 0.3156,
+              "rmse": 0.6197,
+              "bias": 0.3156
             },
             "openfpl": {
               "rows": 3475,
@@ -571,9 +572,9 @@
           "results": {
             "dastan": {
               "rows": 1529,
-              "mae": 1.1228,
-              "rmse": 1.4102,
-              "bias": 0.8758
+              "mae": 1.0826,
+              "rmse": 1.3684,
+              "bias": 0.8336
             },
             "openfpl": {
               "rows": 1529,
@@ -589,9 +590,9 @@
           "results": {
             "dastan": {
               "rows": 348,
-              "mae": 1.304,
-              "rmse": 1.6137,
-              "bias": -1.2561
+              "mae": 1.3526,
+              "rmse": 1.6352,
+              "bias": -1.3143
             },
             "openfpl": {
               "rows": 348,
@@ -607,9 +608,9 @@
           "results": {
             "dastan": {
               "rows": 637,
-              "mae": 5.1246,
-              "rmse": 5.832,
-              "bias": -5.1246
+              "mae": 5.1543,
+              "rmse": 5.8629,
+              "bias": -5.1543
             },
             "openfpl": {
               "rows": 637,
@@ -627,9 +628,9 @@
           "results": {
             "dastan": {
               "rows": 1127,
-              "mae": 0.2802,
-              "rmse": 0.5403,
-              "bias": 0.2802
+              "mae": 0.3197,
+              "rmse": 0.5641,
+              "bias": 0.3197
             },
             "openfpl": {
               "rows": 1127,
@@ -645,9 +646,9 @@
           "results": {
             "dastan": {
               "rows": 638,
-              "mae": 1.0965,
-              "rmse": 1.3782,
-              "bias": 0.8874
+              "mae": 1.1734,
+              "rmse": 1.4651,
+              "bias": 0.9813
             },
             "openfpl": {
               "rows": 638,
@@ -663,9 +664,9 @@
           "results": {
             "dastan": {
               "rows": 25,
-              "mae": 1.7682,
-              "rmse": 2.0677,
-              "bias": -1.5774
+              "mae": 1.6597,
+              "rmse": 1.9582,
+              "bias": -1.4022
             },
             "openfpl": {
               "rows": 25,
@@ -681,9 +682,9 @@
           "results": {
             "dastan": {
               "rows": 194,
-              "mae": 4.9834,
-              "rmse": 5.6776,
-              "bias": -4.9834
+              "mae": 4.8715,
+              "rmse": 5.5913,
+              "bias": -4.8715
             },
             "openfpl": {
               "rows": 194,
@@ -701,9 +702,9 @@
           "results": {
             "dastan": {
               "rows": 1608,
-              "mae": 0.1266,
-              "rmse": 0.3869,
-              "bias": 0.1266
+              "mae": 0.1353,
+              "rmse": 0.3959,
+              "bias": 0.1353
             },
             "openfpl": {
               "rows": 1608,
@@ -719,9 +720,9 @@
           "results": {
             "dastan": {
               "rows": 279,
-              "mae": 1.5741,
-              "rmse": 1.7548,
-              "bias": 1.4147
+              "mae": 1.549,
+              "rmse": 1.7273,
+              "bias": 1.389
             },
             "openfpl": {
               "rows": 279,
@@ -737,9 +738,9 @@
           "results": {
             "dastan": {
               "rows": 75,
-              "mae": 0.5851,
-              "rmse": 0.8143,
-              "bias": -0.0528
+              "mae": 0.5727,
+              "rmse": 0.7953,
+              "bias": -0.0766
             },
             "openfpl": {
               "rows": 75,
@@ -755,9 +756,9 @@
           "results": {
             "dastan": {
               "rows": 131,
-              "mae": 4.1157,
-              "rmse": 4.6067,
-              "bias": -4.1157
+              "mae": 4.1627,
+              "rmse": 4.6449,
+              "bias": -4.1627
             },
             "openfpl": {
               "rows": 131,
@@ -775,9 +776,9 @@
           "results": {
             "dastan": {
               "rows": 4692,
-              "mae": 0.2825,
-              "rmse": 0.6222,
-              "bias": 0.2825
+              "mae": 0.3029,
+              "rmse": 0.6418,
+              "bias": 0.3029
             },
             "openfpl": {
               "rows": 4692,
@@ -793,9 +794,9 @@
           "results": {
             "dastan": {
               "rows": 2116,
-              "mae": 0.9969,
-              "rmse": 1.3031,
-              "bias": 0.7982
+              "mae": 1.0184,
+              "rmse": 1.3346,
+              "bias": 0.8287
             },
             "openfpl": {
               "rows": 2116,
@@ -811,9 +812,9 @@
           "results": {
             "dastan": {
               "rows": 664,
-              "mae": 1.1238,
-              "rmse": 1.3711,
-              "bias": -0.7546
+              "mae": 1.1391,
+              "rmse": 1.3915,
+              "bias": -0.7195
             },
             "openfpl": {
               "rows": 664,
@@ -829,9 +830,9 @@
           "results": {
             "dastan": {
               "rows": 635,
-              "mae": 5.1362,
-              "rmse": 5.9148,
-              "bias": -5.1346
+              "mae": 5.074,
+              "rmse": 5.8611,
+              "bias": -5.0691
             },
             "openfpl": {
               "rows": 635,

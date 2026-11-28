@@ -357,7 +357,9 @@ def render_markdown(report: dict) -> str:
         "",
         "FPL `ep_next` is the strongest free external baseline available in the official",
         "game. It is also one Dastan input, so the full-model row measures value added",
-        "over FPL; the separately retrained no-`ep_next` row tests independence.",
+        "over FPL; the separately retrained no-`ep_next` row tests independence. That arm",
+        "drops every column derived from the projection (`ar_ep_next`, `ep_next_clean`,",
+        "`snap_ep_missing`), not just the raw one.",
         "",
         "| cohort | forecast | rows | objective | Spearman | NDCG@10 | MAE | RMSE |",
         "|---|---|---:|---:|---:|---:|---:|---:|",
@@ -502,6 +504,10 @@ def render_markdown(report: dict) -> str:
         "",
         "## Limits of comparison",
         "",
+        "- Eligibility for the `ep_next` comparison is unchanged from the previous release:",
+        "  exactly `-1` is treated as a missing forecast. The A4 snapshot flags show that 252 of",
+        "  the 315 excluded clean-block rows carry a genuine `-1.0` forecast, so FPL's coverage",
+        "  here is slightly understated rather than flattered.",
         "- The public benchmark is one gameweek ahead. Historical two- and three-gameweek",
         "  pre-deadline forecasts were not captured, so no multi-horizon claim is made.",
         "- FPL Review is not included. A fair comparison requires licensed forecasts",
@@ -573,9 +579,11 @@ def main() -> int:
     else:
         full = data.load()
         features = data.shipped_features(full)
-        without_ep_next = [c for c in features if c != "ar_ep_next"]
-        if len(without_ep_next) != len(features) - 1:
-            raise RuntimeError("released feature manifest does not contain ar_ep_next")
+        # `ep_next_clean` and `snap_ep_missing` are the same snapshot without its -1 sentinel,
+        # so the independence arm has to drop all three, not just `ar_ep_next`.
+        without_ep_next = [c for c in features if c not in data.EP_NEXT_COLUMNS]
+        if len(without_ep_next) != len(features) - len(data.EP_NEXT_COLUMNS):
+            raise RuntimeError("released feature manifest does not contain every ep_next column")
         model_specs = (
             ("dastan", features),
             ("dastan_without_ep_next", without_ep_next),
@@ -595,7 +603,7 @@ def main() -> int:
             block_frame = None
             for model_column, model_features in model_specs:
                 predictions = run_arm(
-                    train, valid, test, model_features, seeds, args.n_jobs
+                    train, valid, test, model_features, seeds, args.n_jobs, "nan"
                 )
                 candidate = _prediction_frame(
                     test, predictions, label, model_column=model_column

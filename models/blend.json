@@ -1,9 +1,9 @@
 {
   "per_position_direct_weight": {
     "GKP": 0.15,
-    "DEF": 0.2,
-    "MID": 0.45,
-    "FWD": 0.5
+    "DEF": 0.45,
+    "MID": 0.5,
+    "FWD": 0.45
   },
   "formula": "xpts = (1 - w[pos]) * multibucket + w[pos] * direct",
   "output_clip_min": 0.0,

@@ -11,12 +11,30 @@ from dastan.minutes import apply_curve, payload_equivalent
 
 
 class SeasonPlanTests(unittest.TestCase):
-    def test_registered_annual_plan_targets_following_season(self) -> None:
+    def test_published_plan_is_the_a4_midseason_release(self) -> None:
         plan = seasons.published_plan()
+        self.assertEqual(plan.mode, "midseason")
+        self.assertEqual(plan.data_season, "2026-27")
+        self.assertEqual(plan.available_through_gw, 11)
+        self.assertEqual(plan.train_max_gw, 3)
+        self.assertEqual(plan.holdout, (4, 11))
+        self.assertEqual(plan.target_season, "2026-27")
+        self.assertEqual(plan.expected_rows, 170_308)
+        self.assertEqual(plan.seasons[-1], "2026-27")
+
+    def test_annual_plan_still_targets_the_following_season(self) -> None:
+        plan = seasons.make_plan("annual")
         self.assertEqual(plan.data_season, "2025-26")
         self.assertEqual(plan.holdout, (31, 38))
         self.assertEqual(plan.target_season, "2026-27")
-        self.assertEqual(plan.expected_rows, 163_072)
+
+    def test_midseason_holdout_can_start_earlier_than_four_gameweeks(self) -> None:
+        plan = seasons.make_plan("midseason", season="2026-27", through_gw=11, holdout_start=4)
+        self.assertEqual((plan.train_max_gw, plan.holdout), (3, (4, 11)))
+        default = seasons.make_plan("midseason", season="2026-27", through_gw=11)
+        self.assertEqual(default.holdout, (8, 11))
+        with self.assertRaises(ValueError):
+            seasons.make_plan("midseason", season="2026-27", through_gw=11, holdout_start=12)
 
     def test_midseason_plan_is_derived_without_python_edits(self) -> None:
         plan = seasons.make_plan("midseason", season="2026-27", through_gw=19)
@@ -35,8 +53,9 @@ class ArtifactContractTests(unittest.TestCase):
         summary = artifacts.verify_manifest()
         self.assertEqual(summary["files"], 40)
         self.assertEqual(summary["runtime_files"], 38)
-        self.assertEqual(summary["features"], 286)
+        self.assertEqual(summary["features"], 392)
         self.assertEqual(summary["target_season"], "2026-27")
+        self.assertEqual(summary["missing_policy"], "nan")
 
     def test_production_commit_requires_full_sha(self) -> None:
         self.assertEqual(artifacts.validate_production_commit("a" * 40), "a" * 40)

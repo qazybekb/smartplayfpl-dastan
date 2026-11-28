@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-from .model import POSITIONS
+from .model import POSITIONS, design_matrix
 
 N_BINS = 12
 
@@ -111,7 +111,7 @@ def payload_equivalent(expected: dict, actual: dict, *, atol: float = 5e-6) -> b
 
 
 def rows_from_artifacts(
-    model_dir, holdout: pd.DataFrame, features: list[str]
+    model_dir, holdout: pd.DataFrame, features: list[str], missing_policy: str
 ) -> pd.DataFrame:
     """Predict p60 from saved heads so calibration matches the serving contract."""
     rows = []
@@ -119,7 +119,7 @@ def rows_from_artifacts(
         group = holdout[holdout["position"].eq(position)]
         model = xgb.XGBClassifier()
         model.load_model(str(model_dir / f"p60_{position}.json"))
-        p60 = model.predict_proba(group[features].fillna(0.0).to_numpy())[:, 1]
+        p60 = model.predict_proba(design_matrix(group, features, missing_policy))[:, 1]
         rows.append(
             pd.DataFrame(
                 {

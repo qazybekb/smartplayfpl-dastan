@@ -15,34 +15,34 @@
     "gameweeks": 24
   },
   "provenance": {
-    "prediction_rows_sha256": "5b93a7377a01d56533b56bfce6ce07720b896c0b0349843903b53c919a63b083",
-    "training_frame_sha256": "dcf8411d458e7b99b15472975280cf855e15de22070022fad6fce0f76f3f299c",
-    "feature_manifest_sha256": "021447c478a6909f68457e9ce6c695e94328548d40f0604d3970f15ee4acce52",
-    "ep_next_artifact_sha256": "f0087b83c279ab9655751b78f2a2fbac492d41e434346ba447e145cf1917fb4b"
+    "prediction_rows_sha256": "75b42ecbb1a8d125aba7a8443b319e3dce5b811d7a88137b61303626daee900e",
+    "training_frame_sha256": "758727b3c742f415c4c13082c8e421074eee39d306515cbc6e763a97ac2cc19f",
+    "feature_manifest_sha256": "e49f495cb8e1ed2309318bb33d0eb45d0c3d9edfeb22680159b212586f768773",
+    "ep_next_artifact_sha256": "4712da043135a458fe8387d018e9bca38392c7e7994fa4d3d09a34d635e685fa"
   },
   "headline": {
     "all": {
-      "obj": 0.609,
-      "spearman": 0.7461,
-      "ndcg@10": 0.472,
-      "mae": 0.9178,
-      "rmse": 1.8394,
-      "top10_overlap": 0.1875,
-      "captain_in_top10": 0.4167,
-      "mean_pred": 1.1206,
+      "obj": 0.6117,
+      "spearman": 0.7466,
+      "ndcg@10": 0.4768,
+      "mae": 0.9205,
+      "rmse": 1.8369,
+      "top10_overlap": 0.1958,
+      "captain_in_top10": 0.4583,
+      "mean_pred": 1.1282,
       "mean_actual": 1.1333,
       "gameweeks": 24,
       "rows": 17622
     },
     "starters": {
-      "obj": 0.3977,
-      "spearman": 0.2879,
-      "ndcg@10": 0.5076,
-      "mae": 2.1715,
-      "rmse": 3.165,
-      "top10_overlap": 0.2042,
-      "captain_in_top10": 0.4167,
-      "mean_pred": 2.6952,
+      "obj": 0.4058,
+      "spearman": 0.3004,
+      "ndcg@10": 0.5113,
+      "mae": 2.1594,
+      "rmse": 3.1527,
+      "top10_overlap": 0.2208,
+      "captain_in_top10": 0.4583,
+      "mean_pred": 2.6963,
       "mean_actual": 3.5245,
       "gameweeks": 24,
       "rows": 4849
@@ -50,25 +50,25 @@
   },
   "minutes_gate": {
     "aggregation": "mean of the three block-level metrics",
-    "auc": 0.9538,
-    "brier": 0.0768,
+    "auc": 0.9537,
+    "brier": 0.0769,
     "base_rate": 0.2755,
     "blocks": {
       "2024-25 GW15-22": {
-        "auc": 0.9526,
+        "auc": 0.9525,
         "brier": 0.0784,
         "base_rate": 0.2904,
         "rows": 5610
       },
       "2024-25 GW23-30": {
-        "auc": 0.9587,
-        "brier": 0.0723,
+        "auc": 0.9585,
+        "brier": 0.0724,
         "base_rate": 0.2723,
         "rows": 5927
       },
       "2024-25 GW31-38": {
         "auc": 0.9502,
-        "brier": 0.0797,
+        "brier": 0.0798,
         "base_rate": 0.2639,
         "rows": 6085
       }
@@ -87,16 +87,16 @@
       "results": {
         "all": {
           "dastan": {
-            "obj": 0.6097,
-            "spearman": 0.7474,
-            "ndcg@10": 0.472,
-            "top10_overlap": 0.1875,
-            "captain_in_top10": 0.4167,
+            "obj": 0.6124,
+            "spearman": 0.7481,
+            "ndcg@10": 0.4768,
+            "top10_overlap": 0.1958,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 17307,
-            "mae": 0.9297,
-            "rmse": 1.8549,
-            "mean_pred": 1.1367,
+            "mae": 0.932,
+            "rmse": 1.8522,
+            "mean_pred": 1.1441,
             "mean_actual": 1.1516
           },
           "baseline": {
@@ -113,11 +113,11 @@
             "mean_actual": 1.1516
           },
           "advantage": {
-            "objective": 0.0776,
-            "spearman": 0.0778,
-            "ndcg@10": 0.0774,
-            "mae_reduction": 0.1404,
-            "rmse_reduction": 0.2353
+            "objective": 0.0803,
+            "spearman": 0.0785,
+            "ndcg@10": 0.0822,
+            "mae_reduction": 0.1381,
+            "rmse_reduction": 0.238
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -126,40 +126,40 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.0526,
-                0.1033
+                0.0562,
+                0.1042
               ],
               "spearman_advantage": [
-                0.0681,
-                0.0876
+                0.069,
+                0.0882
               ],
               "ndcg@10_advantage": [
-                0.0286,
-                0.1269
+                0.0356,
+                0.1281
               ],
               "mae_reduction": [
-                0.121,
-                0.1607
+                0.1183,
+                0.1584
               ],
               "rmse_reduction": [
-                0.1984,
-                0.2759
+                0.2015,
+                0.2776
               ]
             }
           }
         },
         "starters": {
           "dastan": {
-            "obj": 0.3963,
-            "spearman": 0.2851,
-            "ndcg@10": 0.5076,
-            "top10_overlap": 0.2042,
-            "captain_in_top10": 0.4167,
+            "obj": 0.4045,
+            "spearman": 0.2977,
+            "ndcg@10": 0.5113,
+            "top10_overlap": 0.2208,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 4835,
-            "mae": 2.1737,
-            "rmse": 3.1682,
-            "mean_pred": 2.6992,
+            "mae": 2.1615,
+            "rmse": 3.1557,
+            "mean_pred": 2.7005,
             "mean_actual": 3.5292
           },
           "baseline": {
@@ -176,11 +176,11 @@
             "mean_actual": 3.5292
           },
           "advantage": {
-            "objective": 0.0824,
-            "spearman": 0.078,
-            "ndcg@10": 0.0869,
-            "mae_reduction": 0.3721,
-            "rmse_reduction": 0.3549
+            "objective": 0.0906,
+            "spearman": 0.0906,
+            "ndcg@10": 0.0906,
+            "mae_reduction": 0.3843,
+            "rmse_reduction": 0.3674
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -189,24 +189,24 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.0479,
-                0.1154
+                0.0553,
+                0.1251
               ],
               "spearman_advantage": [
-                0.0431,
-                0.1116
+                0.0577,
+                0.1224
               ],
               "ndcg@10_advantage": [
-                0.0392,
-                0.1342
+                0.0419,
+                0.1379
               ],
               "mae_reduction": [
-                0.3098,
-                0.4354
+                0.3228,
+                0.4473
               ],
               "rmse_reduction": [
-                0.283,
-                0.4307
+                0.2958,
+                0.4426
               ]
             }
           }
@@ -225,16 +225,16 @@
       "results": {
         "all": {
           "dastan": {
-            "obj": 0.6093,
-            "spearman": 0.7465,
-            "ndcg@10": 0.472,
-            "top10_overlap": 0.1875,
-            "captain_in_top10": 0.4167,
+            "obj": 0.6119,
+            "spearman": 0.7471,
+            "ndcg@10": 0.4768,
+            "top10_overlap": 0.1958,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 17547,
-            "mae": 0.9193,
-            "rmse": 1.8417,
-            "mean_pred": 1.1238,
+            "mae": 0.9218,
+            "rmse": 1.8393,
+            "mean_pred": 1.1311,
             "mean_actual": 1.1362
           },
           "baseline": {
@@ -251,11 +251,11 @@
             "mean_actual": 1.1362
           },
           "advantage": {
-            "objective": 0.1116,
-            "spearman": 0.0722,
-            "ndcg@10": 0.1508,
-            "mae_reduction": 0.2024,
-            "rmse_reduction": 0.6818
+            "objective": 0.1142,
+            "spearman": 0.0728,
+            "ndcg@10": 0.1556,
+            "mae_reduction": 0.1999,
+            "rmse_reduction": 0.6842
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -264,40 +264,40 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.0751,
-                0.1486
+                0.0791,
+                0.1495
               ],
               "spearman_advantage": [
-                0.0623,
-                0.0825
+                0.0629,
+                0.0832
               ],
               "ndcg@10_advantage": [
-                0.0832,
-                0.221
+                0.0905,
+                0.2217
               ],
               "mae_reduction": [
-                0.1741,
-                0.2305
+                0.172,
+                0.2272
               ],
               "rmse_reduction": [
-                0.6238,
-                0.7407
+                0.6272,
+                0.7421
               ]
             }
           }
         },
         "starters": {
           "dastan": {
-            "obj": 0.3981,
-            "spearman": 0.2886,
-            "ndcg@10": 0.5076,
-            "top10_overlap": 0.2042,
-            "captain_in_top10": 0.4167,
+            "obj": 0.4062,
+            "spearman": 0.3011,
+            "ndcg@10": 0.5113,
+            "top10_overlap": 0.2208,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 4841,
-            "mae": 2.172,
-            "rmse": 3.1661,
-            "mean_pred": 2.6982,
+            "mae": 2.16,
+            "rmse": 3.1539,
+            "mean_pred": 2.6992,
             "mean_actual": 3.5262
           },
           "baseline": {
@@ -314,11 +314,11 @@
             "mean_actual": 3.5262
           },
           "advantage": {
-            "objective": 0.1638,
-            "spearman": 0.1805,
-            "ndcg@10": 0.1472,
-            "mae_reduction": 0.7861,
-            "rmse_reduction": 1.1043
+            "objective": 0.1719,
+            "spearman": 0.193,
+            "ndcg@10": 0.1509,
+            "mae_reduction": 0.7981,
+            "rmse_reduction": 1.1165
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -327,24 +327,24 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.1188,
-                0.211
+                0.127,
+                0.2195
               ],
               "spearman_advantage": [
-                0.1366,
-                0.2241
+                0.1492,
+                0.2376
               ],
               "ndcg@10_advantage": [
-                0.0815,
-                0.214
+                0.0835,
+                0.2188
               ],
               "mae_reduction": [
-                0.6954,
-                0.8816
+                0.7076,
+                0.8932
               ],
               "rmse_reduction": [
-                0.994,
-                1.2205
+                1.0056,
+                1.2334
               ]
             }
           }
@@ -363,16 +363,16 @@
       "results": {
         "all": {
           "dastan": {
-            "obj": 0.6093,
-            "spearman": 0.7465,
-            "ndcg@10": 0.472,
-            "top10_overlap": 0.1875,
-            "captain_in_top10": 0.4167,
+            "obj": 0.6119,
+            "spearman": 0.7471,
+            "ndcg@10": 0.4768,
+            "top10_overlap": 0.1958,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 17547,
-            "mae": 0.9193,
-            "rmse": 1.8417,
-            "mean_pred": 1.1238,
+            "mae": 0.9218,
+            "rmse": 1.8393,
+            "mean_pred": 1.1311,
             "mean_actual": 1.1362
           },
           "baseline": {
@@ -389,11 +389,11 @@
             "mean_actual": 1.1362
           },
           "advantage": {
-            "objective": 0.0776,
-            "spearman": 0.0425,
-            "ndcg@10": 0.1125,
-            "mae_reduction": 0.1053,
-            "rmse_reduction": 0.2288
+            "objective": 0.0802,
+            "spearman": 0.0431,
+            "ndcg@10": 0.1173,
+            "mae_reduction": 0.1028,
+            "rmse_reduction": 0.2312
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -402,40 +402,40 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.0517,
-                0.1061
+                0.0553,
+                0.1067
               ],
               "spearman_advantage": [
-                0.0349,
-                0.05
+                0.0357,
+                0.0505
               ],
               "ndcg@10_advantage": [
-                0.0608,
-                0.1698
+                0.0677,
+                0.1702
               ],
               "mae_reduction": [
-                0.0918,
-                0.1178
+                0.0894,
+                0.1153
               ],
               "rmse_reduction": [
-                0.1994,
-                0.261
+                0.2009,
+                0.2646
               ]
             }
           }
         },
         "starters": {
           "dastan": {
-            "obj": 0.3981,
-            "spearman": 0.2886,
-            "ndcg@10": 0.5076,
-            "top10_overlap": 0.2042,
-            "captain_in_top10": 0.4167,
+            "obj": 0.4062,
+            "spearman": 0.3011,
+            "ndcg@10": 0.5113,
+            "top10_overlap": 0.2208,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 4841,
-            "mae": 2.172,
-            "rmse": 3.1661,
-            "mean_pred": 2.6982,
+            "mae": 2.16,
+            "rmse": 3.1539,
+            "mean_pred": 2.6992,
             "mean_actual": 3.5262
           },
           "baseline": {
@@ -452,11 +452,11 @@
             "mean_actual": 3.5262
           },
           "advantage": {
-            "objective": 0.1221,
-            "spearman": 0.1203,
-            "ndcg@10": 0.124,
-            "mae_reduction": 0.3099,
-            "rmse_reduction": 0.3391
+            "objective": 0.1302,
+            "spearman": 0.1328,
+            "ndcg@10": 0.1277,
+            "mae_reduction": 0.3219,
+            "rmse_reduction": 0.3513
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -465,24 +465,24 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.0824,
-                0.165
+                0.0887,
+                0.1739
               ],
               "spearman_advantage": [
-                0.0794,
-                0.1609
+                0.0935,
+                0.1716
               ],
               "ndcg@10_advantage": [
-                0.0767,
-                0.1768
+                0.076,
+                0.1826
               ],
               "mae_reduction": [
-                0.2573,
-                0.363
+                0.2687,
+                0.3739
               ],
               "rmse_reduction": [
-                0.2736,
-                0.4136
+                0.2827,
+                0.4282
               ]
             }
           }
@@ -501,11 +501,11 @@
       "results": {
         "all": {
           "dastan": {
-            "obj": 0.609,
-            "spearman": 0.7461,
-            "ndcg@10": 0.472,
-            "top10_overlap": 0.1875,
-            "captain_in_top10": 0.4167,
+            "obj": 0.6117,
+            "spearman": 0.7466,
+            "ndcg@10": 0.4768,
+            "top10_overlap": 0.1958,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 17622
           },
@@ -519,9 +519,9 @@
             "rows": 17622
           },
           "advantage": {
-            "objective": 0.2519,
-            "spearman": 0.36,
-            "ndcg@10": 0.144
+            "objective": 0.2546,
+            "spearman": 0.3605,
+            "ndcg@10": 0.1488
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -530,27 +530,27 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.2269,
-                0.2782
+                0.2305,
+                0.2795
               ],
               "spearman_advantage": [
-                0.3459,
-                0.3742
+                0.3467,
+                0.3744
               ],
               "ndcg@10_advantage": [
-                0.0954,
-                0.1989
+                0.1037,
+                0.199
               ]
             }
           }
         },
         "starters": {
           "dastan": {
-            "obj": 0.3977,
-            "spearman": 0.2879,
-            "ndcg@10": 0.5076,
-            "top10_overlap": 0.2042,
-            "captain_in_top10": 0.4167,
+            "obj": 0.4058,
+            "spearman": 0.3004,
+            "ndcg@10": 0.5113,
+            "top10_overlap": 0.2208,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 4849
           },
@@ -564,9 +564,9 @@
             "rows": 4849
           },
           "advantage": {
-            "objective": 0.0393,
-            "spearman": -0.0062,
-            "ndcg@10": 0.0848
+            "objective": 0.0474,
+            "spearman": 0.0063,
+            "ndcg@10": 0.0885
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -575,16 +575,16 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.0102,
-                0.0702
+                0.0186,
+                0.0776
               ],
               "spearman_advantage": [
-                -0.0384,
-                0.0269
+                -0.0241,
+                0.0367
               ],
               "ndcg@10_advantage": [
-                0.0439,
-                0.1284
+                0.0477,
+                0.1332
               ]
             }
           }
@@ -605,16 +605,16 @@
       "results": {
         "all": {
           "dastan_without_ep_next": {
-            "obj": 0.6079,
-            "spearman": 0.7475,
-            "ndcg@10": 0.4683,
-            "top10_overlap": 0.1958,
+            "obj": 0.6105,
+            "spearman": 0.7471,
+            "ndcg@10": 0.4739,
+            "top10_overlap": 0.2,
             "captain_in_top10": 0.375,
             "gameweeks": 24,
             "rows": 17307,
-            "mae": 0.9284,
-            "rmse": 1.8548,
-            "mean_pred": 1.1354,
+            "mae": 0.9359,
+            "rmse": 1.8515,
+            "mean_pred": 1.1488,
             "mean_actual": 1.1516
           },
           "baseline": {
@@ -631,11 +631,11 @@
             "mean_actual": 1.1516
           },
           "advantage": {
-            "objective": 0.0758,
-            "spearman": 0.0779,
-            "ndcg@10": 0.0737,
-            "mae_reduction": 0.1417,
-            "rmse_reduction": 0.2354
+            "objective": 0.0784,
+            "spearman": 0.0775,
+            "ndcg@10": 0.0793,
+            "mae_reduction": 0.1342,
+            "rmse_reduction": 0.2387
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -644,40 +644,40 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.0533,
-                0.0982
+                0.0575,
+                0.0986
               ],
               "spearman_advantage": [
-                0.0683,
-                0.0876
+                0.0678,
+                0.0875
               ],
               "ndcg@10_advantage": [
-                0.0294,
-                0.1181
+                0.0387,
+                0.119
               ],
               "mae_reduction": [
-                0.1226,
-                0.1618
+                0.1143,
+                0.1547
               ],
               "rmse_reduction": [
-                0.1989,
-                0.2755
+                0.2025,
+                0.2779
               ]
             }
           }
         },
         "starters": {
           "dastan_without_ep_next": {
-            "obj": 0.3951,
-            "spearman": 0.2856,
-            "ndcg@10": 0.5046,
-            "top10_overlap": 0.2,
-            "captain_in_top10": 0.4167,
+            "obj": 0.4029,
+            "spearman": 0.2992,
+            "ndcg@10": 0.5067,
+            "top10_overlap": 0.2292,
+            "captain_in_top10": 0.375,
             "gameweeks": 24,
             "rows": 4835,
-            "mae": 2.1715,
-            "rmse": 3.1671,
-            "mean_pred": 2.6967,
+            "mae": 2.1603,
+            "rmse": 3.1528,
+            "mean_pred": 2.7011,
             "mean_actual": 3.5292
           },
           "baseline": {
@@ -694,11 +694,11 @@
             "mean_actual": 3.5292
           },
           "advantage": {
-            "objective": 0.0812,
-            "spearman": 0.0785,
-            "ndcg@10": 0.0839,
-            "mae_reduction": 0.3743,
-            "rmse_reduction": 0.356
+            "objective": 0.089,
+            "spearman": 0.0921,
+            "ndcg@10": 0.086,
+            "mae_reduction": 0.3855,
+            "rmse_reduction": 0.3703
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -707,24 +707,24 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                0.0471,
-                0.1139
+                0.0548,
+                0.1222
               ],
               "spearman_advantage": [
-                0.0437,
-                0.1119
+                0.0578,
+                0.1254
               ],
               "ndcg@10_advantage": [
-                0.0387,
-                0.1292
+                0.0402,
+                0.1312
               ],
               "mae_reduction": [
-                0.3116,
-                0.4379
+                0.3241,
+                0.4486
               ],
               "rmse_reduction": [
-                0.2835,
-                0.4319
+                0.2991,
+                0.4449
               ]
             }
           }
@@ -743,37 +743,37 @@
       "results": {
         "all": {
           "dastan": {
-            "obj": 0.609,
-            "spearman": 0.7461,
-            "ndcg@10": 0.472,
-            "top10_overlap": 0.1875,
-            "captain_in_top10": 0.4167,
+            "obj": 0.6117,
+            "spearman": 0.7466,
+            "ndcg@10": 0.4768,
+            "top10_overlap": 0.1958,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 17622,
-            "mae": 0.9178,
-            "rmse": 1.8394,
-            "mean_pred": 1.1206,
+            "mae": 0.9205,
+            "rmse": 1.8369,
+            "mean_pred": 1.1282,
             "mean_actual": 1.1333
           },
           "baseline": {
-            "obj": 0.6072,
-            "spearman": 0.7461,
-            "ndcg@10": 0.4683,
-            "top10_overlap": 0.1958,
+            "obj": 0.6098,
+            "spearman": 0.7457,
+            "ndcg@10": 0.4739,
+            "top10_overlap": 0.2,
             "captain_in_top10": 0.375,
             "gameweeks": 24,
             "rows": 17622,
-            "mae": 0.9165,
-            "rmse": 1.8392,
-            "mean_pred": 1.1194,
+            "mae": 0.9243,
+            "rmse": 1.8362,
+            "mean_pred": 1.133,
             "mean_actual": 1.1333
           },
           "advantage": {
-            "objective": 0.0018,
-            "spearman": 0.0,
-            "ndcg@10": 0.0037,
-            "mae_reduction": -0.0013,
-            "rmse_reduction": -0.0002
+            "objective": 0.0019,
+            "spearman": 0.0009,
+            "ndcg@10": 0.0029,
+            "mae_reduction": 0.0038,
+            "rmse_reduction": -0.0007
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -782,61 +782,61 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                -0.0065,
-                0.0113
+                -0.0045,
+                0.009
               ],
               "spearman_advantage": [
-                -0.0007,
-                0.0006
+                0.0003,
+                0.0015
               ],
               "ndcg@10_advantage": [
-                -0.0129,
-                0.0226
+                -0.0099,
+                0.0171
               ],
               "mae_reduction": [
-                -0.0029,
-                0.0003
+                0.0026,
+                0.0052
               ],
               "rmse_reduction": [
-                -0.0024,
-                0.0022
+                -0.0027,
+                0.0011
               ]
             }
           }
         },
         "starters": {
           "dastan": {
-            "obj": 0.3977,
-            "spearman": 0.2879,
-            "ndcg@10": 0.5076,
-            "top10_overlap": 0.2042,
-            "captain_in_top10": 0.4167,
+            "obj": 0.4058,
+            "spearman": 0.3004,
+            "ndcg@10": 0.5113,
+            "top10_overlap": 0.2208,
+            "captain_in_top10": 0.4583,
             "gameweeks": 24,
             "rows": 4849,
-            "mae": 2.1715,
-            "rmse": 3.165,
-            "mean_pred": 2.6952,
+            "mae": 2.1594,
+            "rmse": 3.1527,
+            "mean_pred": 2.6963,
             "mean_actual": 3.5245
           },
           "baseline": {
-            "obj": 0.3966,
-            "spearman": 0.2885,
-            "ndcg@10": 0.5046,
-            "top10_overlap": 0.2,
-            "captain_in_top10": 0.4167,
+            "obj": 0.4043,
+            "spearman": 0.3019,
+            "ndcg@10": 0.5067,
+            "top10_overlap": 0.2292,
+            "captain_in_top10": 0.375,
             "gameweeks": 24,
             "rows": 4849,
-            "mae": 2.1692,
-            "rmse": 3.1638,
-            "mean_pred": 2.6928,
+            "mae": 2.1581,
+            "rmse": 3.1497,
+            "mean_pred": 2.6971,
             "mean_actual": 3.5245
           },
           "advantage": {
-            "objective": 0.0011,
-            "spearman": -0.0006,
-            "ndcg@10": 0.003,
-            "mae_reduction": -0.0023,
-            "rmse_reduction": -0.0012
+            "objective": 0.0015,
+            "spearman": -0.0015,
+            "ndcg@10": 0.0046,
+            "mae_reduction": -0.0013,
+            "rmse_reduction": -0.003
           },
           "uncertainty": {
             "method": "paired gameweek bootstrap, 95% percentile interval",
@@ -845,24 +845,24 @@
             "seed": 2026,
             "intervals": {
               "objective_advantage": [
-                -0.0063,
-                0.0101
+                -0.0044,
+                0.0077
               ],
               "spearman_advantage": [
-                -0.0039,
-                0.0026
+                -0.0054,
+                0.0023
               ],
               "ndcg@10_advantage": [
-                -0.0123,
-                0.021
+                -0.0068,
+                0.017
               ],
               "mae_reduction": [
-                -0.0049,
-                0.0005
+                -0.0042,
+                0.0015
               ],
               "rmse_reduction": [
-                -0.0051,
-                0.0029
+                -0.0072,
+                0.001
               ]
             }
           }
@@ -874,9 +874,9 @@
     "aggregation": "pooled player-gameweeks; error only, not a ranking benchmark",
     "Dastan": {
       "rows": 17622,
-      "mae": 0.9175,
-      "rmse": 1.8456,
-      "mean_prediction": 1.1203,
+      "mae": 0.9201,
+      "rmse": 1.8428,
+      "mean_prediction": 1.1281,
       "mean_actual": 1.1331
     },
     "Always zero": {
@@ -901,16 +901,16 @@
         "blanks": {
           "dastan": {
             "rows": 4979,
-            "mae": 1.0765,
-            "rmse": 1.4054,
-            "mean_prediction": 2.083,
+            "mae": 1.0742,
+            "rmse": 1.4068,
+            "mean_prediction": 2.0857,
             "mean_actual": 1.2436
           },
           "dastan_without_ep_next": {
             "rows": 4979,
-            "mae": 1.0775,
-            "rmse": 1.4002,
-            "mean_prediction": 2.086,
+            "mae": 1.077,
+            "rmse": 1.4112,
+            "mean_prediction": 2.0867,
             "mean_actual": 1.2436
           },
           "ep_next": {
@@ -924,16 +924,16 @@
         "haulers": {
           "dastan": {
             "rows": 1502,
-            "mae": 4.749,
-            "rmse": 5.4615,
-            "mean_prediction": 3.0456,
+            "mae": 4.7299,
+            "rmse": 5.4382,
+            "mean_prediction": 3.069,
             "mean_actual": 7.759
           },
           "dastan_without_ep_next": {
             "rows": 1502,
-            "mae": 4.7517,
-            "rmse": 5.465,
-            "mean_prediction": 3.0386,
+            "mae": 4.7212,
+            "rmse": 5.4304,
+            "mean_prediction": 3.077,
             "mean_actual": 7.759
           },
           "ep_next": {
@@ -947,16 +947,16 @@
         "tickers": {
           "dastan": {
             "rows": 645,
-            "mae": 1.0892,
-            "rmse": 1.4038,
-            "mean_prediction": 2.8301,
+            "mae": 1.1058,
+            "rmse": 1.4262,
+            "mean_prediction": 2.8489,
             "mean_actual": 3.2171
           },
           "dastan_without_ep_next": {
             "rows": 645,
-            "mae": 1.0735,
-            "rmse": 1.3866,
-            "mean_prediction": 2.8245,
+            "mae": 1.1097,
+            "rmse": 1.428,
+            "mean_prediction": 2.8476,
             "mean_actual": 3.2171
           },
           "ep_next": {
@@ -970,16 +970,16 @@
         "zeros": {
           "dastan": {
             "rows": 10181,
-            "mae": 0.2838,
-            "rmse": 0.6303,
-            "mean_prediction": 0.2838,
+            "mae": 0.2905,
+            "rmse": 0.6397,
+            "mean_prediction": 0.2905,
             "mean_actual": 0.0
           },
           "dastan_without_ep_next": {
             "rows": 10181,
-            "mae": 0.2817,
-            "rmse": 0.6332,
-            "mean_prediction": 0.2817,
+            "mae": 0.2968,
+            "rmse": 0.6415,
+            "mean_prediction": 0.2968,
             "mean_actual": 0.0
           },
           "ep_next": {
@@ -996,16 +996,16 @@
       "DEF": {
         "dastan": {
           "rows": 5853,
-          "mae": 0.9525,
-          "rmse": 1.8129,
-          "mean_prediction": 0.9784,
+          "mae": 0.9462,
+          "rmse": 1.8087,
+          "mean_prediction": 0.9703,
           "mean_actual": 1.0219
         },
         "dastan_without_ep_next": {
           "rows": 5853,
-          "mae": 0.9509,
-          "rmse": 1.8124,
-          "mean_prediction": 0.9796,
+          "mae": 0.9482,
+          "rmse": 1.8092,
+          "mean_prediction": 0.9717,
           "mean_actual": 1.0219
         },
         "ep_next": {
@@ -1019,16 +1019,16 @@
       "FWD": {
         "dastan": {
           "rows": 1919,
-          "mae": 1.0666,
-          "rmse": 2.061,
-          "mean_prediction": 1.2862,
+          "mae": 1.0686,
+          "rmse": 2.0694,
+          "mean_prediction": 1.2748,
           "mean_actual": 1.2731
         },
         "dastan_without_ep_next": {
           "rows": 1919,
-          "mae": 1.0631,
-          "rmse": 2.065,
-          "mean_prediction": 1.2755,
+          "mae": 1.0845,
+          "rmse": 2.0616,
+          "mean_prediction": 1.3102,
           "mean_actual": 1.2731
         },
         "ep_next": {
@@ -1042,16 +1042,16 @@
       "GKP": {
         "dastan": {
           "rows": 1775,
-          "mae": 0.7223,
-          "rmse": 1.5858,
-          "mean_prediction": 0.9147,
+          "mae": 0.7225,
+          "rmse": 1.5792,
+          "mean_prediction": 0.9118,
           "mean_actual": 0.9037
         },
         "dastan_without_ep_next": {
           "rows": 1775,
-          "mae": 0.728,
-          "rmse": 1.5805,
-          "mean_prediction": 0.9194,
+          "mae": 0.7227,
+          "rmse": 1.5758,
+          "mean_prediction": 0.9131,
           "mean_actual": 0.9037
         },
         "ep_next": {
@@ -1065,16 +1065,16 @@
       "MID": {
         "dastan": {
           "rows": 7760,
-          "mae": 0.9254,
-          "rmse": 1.9029,
-          "mean_prediction": 1.2682,
+          "mae": 0.9347,
+          "rmse": 1.8982,
+          "mean_prediction": 1.2945,
           "mean_actual": 1.2749
         },
         "dastan_without_ep_next": {
           "rows": 7760,
-          "mae": 0.9232,
-          "rmse": 1.9029,
-          "mean_prediction": 1.2663,
+          "mae": 0.9379,
+          "rmse": 1.8992,
+          "mean_prediction": 1.2948,
           "mean_actual": 1.2749
         },
         "ep_next": {

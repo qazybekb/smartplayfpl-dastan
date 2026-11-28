@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-09-07T17:08:28.513689+00:00",
+  "generated_at": "2026-11-28T18:09:11.264202+00:00",
   "model_version": "dastan",
-  "public_version": "1.1.0",
+  "public_version": "1.2.0",
   "production_source": {
     "repository": "qazybekb/smartplayfplv2",
-    "commit": "081566ac76af582588e1a9f01d125e90dff90b9b",
+    "commit": "0c9fb4889207b5e22534257a532ed911c112dc8d",
     "artifact_directory": "python/ml/model/artifacts/dastan_production",
     "equivalence": "all 38 runtime files are byte-for-byte copies of the production artifact contract at this commit"
   },
@@ -16,118 +16,119 @@
   "contract": {
     "files": 40,
     "runtime_files": 38,
-    "features": 286,
-    "target_season": "2026-27"
+    "features": 392,
+    "target_season": "2026-27",
+    "missing_policy": "nan"
   },
   "files": {
     "blend.json": {
-      "bytes": 302,
-      "sha256": "181e5a22cace43a222ea90486483c9cc594406b677189aea18c02c180ad275a0",
+      "bytes": 303,
+      "sha256": "98b4470002d1eeb8b3d9ef59b8c82383cc856e37019de7a40ab68072f5fa67bf",
       "role": "runtime"
     },
     "bucket_DEF.json": {
-      "bytes": 5811036,
-      "sha256": "5502709fce2990e3c43d9f7ca7b34ad494301d491310f8472fd9e0c787764491",
+      "bytes": 5010540,
+      "sha256": "60c8f8a64e1a8b17245c24959bd07b558adb7613c9a09a3605a914691a8e3463",
       "role": "runtime"
     },
     "bucket_FWD.json": {
-      "bytes": 1059536,
-      "sha256": "101f96cbd5e5d8a09df4a352b65640a7882c0b4e40d3084f3eae6d2845f020ad",
+      "bytes": 1080042,
+      "sha256": "651f4f7417e21ed292cdce83929f1d883be2e41a0b231bf1d3f8d6c4256a6bba",
       "role": "runtime"
     },
     "bucket_GKP.json": {
-      "bytes": 2019573,
-      "sha256": "3898195ed65dfbdbf9d52c5572f5c7d61ce099437ec62c00f31308477c6304b4",
+      "bytes": 686429,
+      "sha256": "f2f0baba3d860addaff98c3295b45f8c3b3fb9fd666f4abae89dfde841d25f38",
       "role": "runtime"
     },
     "bucket_MID.json": {
-      "bytes": 5971811,
-      "sha256": "4e7f86d9f060a30f96d79fb53eb345d3b34d84ebc6ade7e7c44beeed515bf469",
+      "bytes": 6688216,
+      "sha256": "8d0a9fa242a3c64c39ed732b11be2ca1b759f9c7fa670a1f820bbf0c8c125b8b",
       "role": "runtime"
     },
     "bucket_calibration.json": {
-      "bytes": 375,
-      "sha256": "b76c471fec4e5457ddf863092e3e9343da0aaa7c57f895037880c4f13358be30",
+      "bytes": 376,
+      "sha256": "3cf0ffcf9b651ce3b2b130e70095431cadd384a89baf5556660276552b131ca6",
       "role": "runtime"
     },
     "bucketreg_DEF_0.json": {
-      "bytes": 914072,
-      "sha256": "1f186b3185a2449e987f339ca8066869c5a4ccf4abaf63a430edd771b8cb640f",
+      "bytes": 448489,
+      "sha256": "a8cf726ce9519fbd0f30a2f9c1dea855126d0f2116322ae252ce38ba474e5649",
       "role": "runtime"
     },
     "bucketreg_DEF_1.json": {
-      "bytes": 483538,
-      "sha256": "8cc1df82416e6f4e860e1d037aa3223de84345c4c2ed3db31bd0c0f9edf57b57",
+      "bytes": 565655,
+      "sha256": "312ef031a8069e6c7fd66951250e47e4e87c7f5e933639e46784d2a86cb1370e",
       "role": "runtime"
     },
     "bucketreg_DEF_2.json": {
-      "bytes": 767492,
-      "sha256": "c0f7a6300b8a692a9c5dc30560d455d2a3dbf5e7b8276d19bcdfbe5712994f4d",
+      "bytes": 569284,
+      "sha256": "e3271cd657bcba90873fdd12c5b1dcedcf7058031e72f74b0d09a40916ee682a",
       "role": "runtime"
     },
     "bucketreg_DEF_3.json": {
-      "bytes": 500036,
-      "sha256": "df9d8cd267c54b866f46ca63d82eeb47f76a455360ada4e0260a2a410c73f993",
+      "bytes": 307167,
+      "sha256": "fd5ef9a4e9606ccb95f36305c02f7fdc3db2db32a801dbee346735de71390e9a",
       "role": "runtime"
     },
     "bucketreg_FWD_0.json": {
-      "bytes": 261768,
-      "sha256": "1e2238a66f444fb0ecf4eff1491c3c996761a2a0ac5e35910a63ff007dfbb5cc",
+      "bytes": 206575,
+      "sha256": "286c84a7fffc28f4e1ba06b9fa8673f8ae7cc86a5440a392a9dfadcca72821a4",
       "role": "runtime"
     },
     "bucketreg_FWD_1.json": {
-      "bytes": 294110,
-      "sha256": "996b0740da41e95b4d9c9195db7307a69074a057aa60c42259fdaf6f5497d7a3",
+      "bytes": 431436,
+      "sha256": "32a9cd12e510fc3527ae25e6241c5d4597cea2961d47832c5ec32179fa4192c7",
       "role": "runtime"
     },
     "bucketreg_FWD_2.json": {
-      "bytes": 498388,
-      "sha256": "25fe8848613269d937e76a39f5ae3ddd9d5b42a99d371fa78a3293e49fad9327",
+      "bytes": 299078,
+      "sha256": "d7eafc3c09b6af2292570111a2c84e95e40537e96dd97cb7ad99254b5a1ffbaa",
       "role": "runtime"
     },
     "bucketreg_FWD_3.json": {
-      "bytes": 344068,
-      "sha256": "28b53dd971303bf7e026142a1adfe61c922dcb2bf6bd81aa11de1c23bd967d0f",
+      "bytes": 157601,
+      "sha256": "7ee437e8ba26338065b7f79f9be8e02a6eb4b78deaf9732907049e038345830e",
       "role": "runtime"
     },
     "bucketreg_GKP_0.json": {
-      "bytes": 125329,
-      "sha256": "2fbf8e46c7f618659fb7bc0912e873407ab9eb556ea24bab97c50bcdcf80826a",
+      "bytes": 120300,
+      "sha256": "d25794d009361f5abd7165a2354800405a2bf838534bcc83bd0bf489f6ff0a68",
       "role": "runtime"
     },
     "bucketreg_GKP_1.json": {
-      "bytes": 323638,
-      "sha256": "59dfb77d678d1a13f296f7a4276bd11618d816497bb80c6e7f278ba675344652",
+      "bytes": 460415,
+      "sha256": "f12735b5f67833633806d16cf550e8225fe88bf0b5ee9bbc20a67ffc337517ba",
       "role": "runtime"
     },
     "bucketreg_GKP_2.json": {
-      "bytes": 472817,
-      "sha256": "cffdda48b7ad83e5994636b0e97c9b63a0b81f259393d2eaff08dfaac4baa943",
+      "bytes": 519323,
+      "sha256": "de17dc0de3896a5908c8af294c0a0e0b982d16f4453f2de11e37b8dd936fd0be",
       "role": "runtime"
     },
     "bucketreg_GKP_3.json": {
-      "bytes": 561542,
-      "sha256": "b47f879362665fa054e2fc813dd6c7eb2bdf73cd0cce6e2b0fd984448c772a10",
+      "bytes": 132115,
+      "sha256": "2e3bf1938713abee1dd090d82b800add25d092ac8fe686017cbbba0dd649c080",
       "role": "runtime"
     },
     "bucketreg_MID_0.json": {
-      "bytes": 167761,
-      "sha256": "0fe1d17530c3325042c756d4215df94ff5b3511ec9cb746f82f457ceb38b140c",
+      "bytes": 89786,
+      "sha256": "b589c188b7993d386e0b6aa47db5a652c671e096ba7dd3104aa94b8618e67653",
       "role": "runtime"
     },
     "bucketreg_MID_1.json": {
-      "bytes": 535727,
-      "sha256": "e7c4b24b393f08d5df1ed8ab26879cb4960019207111317d44f9c96a0663f968",
+      "bytes": 1378893,
+      "sha256": "3b1d6e85b6ec1368bb40d7039d9e51332e868b612f5095f85492b67280202ac6",
       "role": "runtime"
     },
     "bucketreg_MID_2.json": {
-      "bytes": 499964,
-      "sha256": "a090b3c206da319de1b4d63fd23965729b75ee788583286acfa0e094f9c8eb84",
+      "bytes": 731566,
+      "sha256": "a541ba36f2ccdea7b9b3b981caa22e02587db695aa76a9c58872e7839a41640e",
       "role": "runtime"
     },
     "bucketreg_MID_3.json": {
-      "bytes": 707389,
-      "sha256": "ee51b4e0001b2d51e2c8ad97d88a8bd6d7e11f04cc34d3f80e96f71c3c9d2d24",
+      "bytes": 2102484,
+      "sha256": "77d9f26db372e5414c547d4d6e759e32d6c851cc7fa9228d76618d3c5ef91370",
       "role": "runtime"
     },
     "core_feature_cols.json": {
@@ -136,28 +137,28 @@
       "role": "public_retraining"
     },
     "direct_DEF.json": {
-      "bytes": 953060,
-      "sha256": "d5925758a5974a800d18626624868b7f25db583b5d432563f4bf2aa0728519fb",
+      "bytes": 924603,
+      "sha256": "22a1eecc63456dfa626128329b86259dad05cc2a707e1417ff610d5ab8c4447e",
       "role": "runtime"
     },
     "direct_FWD.json": {
-      "bytes": 704504,
-      "sha256": "d9f54d5866083277da18352e5e55de706a85d99c63e9eaa18aad59faf7bc4450",
+      "bytes": 824172,
+      "sha256": "846dd2b3e02f555982f4f9ddae589f65b6abcc60aa41f0b3020d6d61a5c01e0a",
       "role": "runtime"
     },
     "direct_GKP.json": {
-      "bytes": 700250,
-      "sha256": "68c16b5e8565799eb9d50189bf4231f495e03a9ab9c05269241f6d8bb2c8e962",
+      "bytes": 1300302,
+      "sha256": "080f04d0e0c3635948e8bd735361c1fd3a634f6cbf2750eb7e348a21f3f10e40",
       "role": "runtime"
     },
     "direct_MID.json": {
-      "bytes": 1281741,
-      "sha256": "5b7f8ab0cf1dc5ca4afb25765a849369b5102f0ce8fe868be424b1eb3665c24b",
+      "bytes": 961487,
+      "sha256": "b31e68d9432aa2dbc5c26b04094b4ae8991c02cbdb6db87cbf3191dd441cbbef",
       "role": "runtime"
     },
     "feature_cols.json": {
-      "bytes": 6720,
-      "sha256": "021447c478a6909f68457e9ce6c695e94328548d40f0604d3970f15ee4acce52",
+      "bytes": 8600,
+      "sha256": "e49f495cb8e1ed2309318bb33d0eb45d0c3d9edfeb22680159b212586f768773",
       "role": "runtime"
     },
     "hyperparameters.json": {
@@ -166,53 +167,53 @@
       "role": "public_retraining"
     },
     "minutes_calibration.json": {
-      "bytes": 3385,
-      "sha256": "93410cb80f99a5bac10778c1f58d576b09a04979467ebffe9cd458d79c3eafa2",
+      "bytes": 3382,
+      "sha256": "aff8fb0ae7d5852eb9d2de616725d2172b6157e04964afa733bc165a88ab7f9e",
       "role": "runtime"
     },
     "non60_DEF.json": {
-      "bytes": 572716,
-      "sha256": "1914a6524fe69867d0c072bff80171b9746567e940ad028cfc44bc957efc4b0f",
+      "bytes": 456505,
+      "sha256": "535b7a88173adeb7eb360a632a09636c01bdc6a34c28478eaa8fc749914f5ed8",
       "role": "runtime"
     },
     "non60_FWD.json": {
-      "bytes": 547666,
-      "sha256": "ca33cd26261216e09c6108738c2b257f4b888163bf7f748552cddf25ac80d2c5",
+      "bytes": 461608,
+      "sha256": "c1c765a7a6fdb2853efffbd659d75553ed28013ed39d2e0a209160805dce21a2",
       "role": "runtime"
     },
     "non60_GKP.json": {
-      "bytes": 132882,
-      "sha256": "05a66c3ced50a18f4614b2c40b95568d772cb063cd42a6f0323fdd41e408534a",
+      "bytes": 134108,
+      "sha256": "4ff397cfe754551ca998e3cfc404dd1b1417ba2a466fe368984caaa00fca53c1",
       "role": "runtime"
     },
     "non60_MID.json": {
-      "bytes": 908522,
-      "sha256": "4339d7c133011547c32e83b25139ec11d47d54c9535d2a4a2d6b2d00f5bbd3ef",
+      "bytes": 696113,
+      "sha256": "65f5e557f163e69aec026becb39c179b3a74e18ca12335bcf6afa04e97c2d884",
       "role": "runtime"
     },
     "p60_DEF.json": {
-      "bytes": 2959939,
-      "sha256": "1ac1276c61ef364c8b7a3983ad5e71412ab665444a3bdd91c3c684cd92c4097c",
+      "bytes": 2878870,
+      "sha256": "0a15f3b31b9ddf2788505e195942ebf380f4fd1a4ca0c36a965b42b06190c449",
       "role": "runtime"
     },
     "p60_FWD.json": {
-      "bytes": 1684096,
-      "sha256": "25bb3816ad6f053260d3c18bc787d3405523a2326fc1c3de0abf696109e5002f",
+      "bytes": 2015794,
+      "sha256": "54996cb2e433cd31527c7a749756d12c060d42872b33eb1e84f91affd8913d0e",
       "role": "runtime"
     },
     "p60_GKP.json": {
-      "bytes": 2259868,
-      "sha256": "50a6edbb5c58366b60d6dcea011f374fff092576f66583cc6321b1318d998ac2",
+      "bytes": 1542199,
+      "sha256": "b4b0d4638cc29756b6a5653944d6ef623f3e3dfca291edc70a212048e7f42d6e",
       "role": "runtime"
     },
     "p60_MID.json": {
-      "bytes": 3453400,
-      "sha256": "b799865eaabbebf592d13db41e2a0696fe780f6ec715d7c33a5db7c6852820b5",
+      "bytes": 2928488,
+      "sha256": "91f1d7ee128cce1e3b896e375e1b54c82182e7bce7d83aeda2c03697934d0716",
       "role": "runtime"
     },
     "train_metadata.json": {
-      "bytes": 3466,
-      "sha256": "e6302a2cd160b452d7f91a15423212ae749c7c59193a3cb7f445af79dd07b389",
+      "bytes": 2311,
+      "sha256": "bc6fd73e821b372ef75a462edc7dab4f84af4f43b99c3f5f7859bdb3db2d34f7",
       "role": "runtime"
     },
     "tuned_params.json": {

@@ -14,33 +14,89 @@
     "2022-23",
     "2023-24",
     "2024-25",
-    "2025-26"
+    "2025-26",
+    "2026-27"
   ],
   "latest_completed_season": "2025-26",
-  "release_rows": 163072,
+  "release_rows": 170308,
   "published_retraining_plan": {
-    "mode": "annual",
-    "data_season": "2025-26",
-    "seasons": ["2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26"],
-    "available_through_gw": 38,
-    "train_max_gw": 30,
-    "holdout": [31, 38],
+    "mode": "midseason",
+    "data_season": "2026-27",
+    "seasons": [
+      "2020-21",
+      "2021-22",
+      "2022-23",
+      "2023-24",
+      "2024-25",
+      "2025-26",
+      "2026-27"
+    ],
+    "available_through_gw": 11,
+    "train_max_gw": 3,
+    "holdout": [
+      4,
+      11
+    ],
     "target_season": "2026-27",
-    "expected_rows": 163072,
-    "run_id": "annual-2025-26"
+    "expected_rows": 170308,
+    "run_id": "midseason-2026-27-gw11"
   },
   "season_coverage": {
-    "2020-21": {"rows": 24365, "gameweeks": 38, "min_gameweek": 1, "max_gameweek": 38, "fixtures": 380},
-    "2021-22": {"rows": 25447, "gameweeks": 38, "min_gameweek": 1, "max_gameweek": 38, "fixtures": 380},
-    "2022-23": {"rows": 26505, "gameweeks": 37, "min_gameweek": 1, "max_gameweek": 38, "fixtures": 380},
-    "2023-24": {"rows": 29725, "gameweeks": 38, "min_gameweek": 1, "max_gameweek": 38, "fixtures": 380},
-    "2024-25": {"rows": 27283, "gameweeks": 38, "min_gameweek": 1, "max_gameweek": 38, "fixtures": 380},
-    "2025-26": {"rows": 29747, "gameweeks": 38, "min_gameweek": 1, "max_gameweek": 38, "fixtures": 380}
+    "2020-21": {
+      "rows": 24365,
+      "gameweeks": 38,
+      "min_gameweek": 1,
+      "max_gameweek": 38,
+      "fixtures": 380
+    },
+    "2021-22": {
+      "rows": 25447,
+      "gameweeks": 38,
+      "min_gameweek": 1,
+      "max_gameweek": 38,
+      "fixtures": 380
+    },
+    "2022-23": {
+      "rows": 26505,
+      "gameweeks": 37,
+      "min_gameweek": 1,
+      "max_gameweek": 38,
+      "fixtures": 380
+    },
+    "2023-24": {
+      "rows": 29725,
+      "gameweeks": 38,
+      "min_gameweek": 1,
+      "max_gameweek": 38,
+      "fixtures": 380
+    },
+    "2024-25": {
+      "rows": 27283,
+      "gameweeks": 38,
+      "min_gameweek": 1,
+      "max_gameweek": 38,
+      "fixtures": 380
+    },
+    "2025-26": {
+      "rows": 29747,
+      "gameweeks": 38,
+      "min_gameweek": 1,
+      "max_gameweek": 38,
+      "fixtures": 380
+    },
+    "2026-27": {
+      "rows": 7236,
+      "gameweeks": 11,
+      "min_gameweek": 1,
+      "max_gameweek": 11,
+      "fixtures": 110
+    }
   },
   "release_data_contract": {
-    "features.parquet": "dcf8411d458e7b99b15472975280cf855e15de22070022fad6fce0f76f3f299c",
-    "pre_deadline_ep_next.parquet": "f0087b83c279ab9655751b78f2a2fbac492d41e434346ba447e145cf1917fb4b",
-    "pre_deadline_signals.parquet": "1a0b4f4565f6097f6efb0c03a6e351742d88cd71671c5d900adcd28bc7436a54",
-    "mappings/fpl_understat_training_snapshot.csv": "e4f31547c76c5470ce1223adc476cc1f9fc2a9a97114c656f3fbe447f8d894d6"
-  }
+    "features.parquet": "758727b3c742f415c4c13082c8e421074eee39d306515cbc6e763a97ac2cc19f",
+    "pre_deadline_ep_next.parquet": "4712da043135a458fe8387d018e9bca38392c7e7994fa4d3d09a34d635e685fa",
+    "pre_deadline_signals.parquet": "5afd2b831278114eea603b1acd5c3977f069bdd8ba2c31eeb23591ada927b605",
+    "players.csv": "ea3d117b7ae40353feabfd563f2cb5b999cf1c84c9cef4c371d7b4ac75ffeaec"
+  },
+  "registered_at": "2026-11-28T18:09:04.686828+00:00"
 }

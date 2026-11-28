@@ -25,8 +25,8 @@ UTC = dt.timezone.utc
 class MappingTests(unittest.TestCase):
     def test_published_identity_artifacts_are_derived_from_release(self) -> None:
         frames = mappings.verify()
-        self.assertEqual(len(frames["training"]), 1_564)
-        self.assertEqual(len(frames["assignments"]), 4_199)
+        self.assertEqual(len(frames["training"]), 1_681)
+        self.assertEqual(len(frames["assignments"]), 4_833)
         current = frames["current"]
         roster = mappings.load_roster()
         operational = mappings.load_operational_players()

@@ -3,8 +3,8 @@
 
     python -m dastan.verify
 
-Training scripts report numbers from objects still in memory. This reloads all 36
-inference artifacts from the 40-file published model contract the way an application
+Training scripts report numbers from objects still in memory. This reloads all 38
+runtime artifacts of the 40-file published model contract the way an application
 would, so a model that trains correctly but serialises wrongly fails loudly rather
 than silently.
 

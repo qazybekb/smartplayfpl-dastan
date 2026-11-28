@@ -330,7 +330,14 @@ def main() -> int:
     for name in ("download", "build", "all"):
         command = subparsers.add_parser(name)
         command.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW)
-        command.add_argument("--seasons", type=_seasons, default=list(data.SEASONS))
+        # Raw reconstruction covers the completed seasons: the pinned archives end with 2025-26.
+        # The 2026-27 rows in the release are SmartPlayFPL captures (docs/DATA.md), which a
+        # candidate rebuild is compared against only on the seasons it can actually rebuild.
+        command.add_argument(
+            "--seasons",
+            type=_seasons,
+            default=list(seasons.load_registry()["completed_seasons"]),
+        )
         if name in {"download", "all"}:
             command.add_argument("--workers", type=int, default=12)
             command.add_argument("--force", action="store_true")

@@ -105,7 +105,8 @@ class OpenFplProtocolTests(unittest.TestCase):
         report = json.loads((ROOT / "docs" / "openfpl_benchmark.json").read_text())
 
         self.assertEqual(report["schema_version"], 2)
-        self.assertEqual(report["model"]["features"], 286)
+        self.assertEqual(report["model"]["features"], 392)
+        self.assertEqual(report["model"]["missing_policy"], "nan")
         self.assertEqual(report["model"]["seeds"], [42, 7, 2026])
         self.assertEqual(report["regime"]["fixture_rows"], 18_173)
         self.assertEqual(report["regime"]["player_gameweeks"], 18_173)
@@ -137,15 +138,22 @@ class WalkForwardReportTests(unittest.TestCase):
         report = json.loads((ROOT / "docs" / "evaluation.json").read_text())
 
         self.assertEqual(report["schema_version"], 2)
+        self.assertEqual(report["benchmark_id"], "dastan-clean-walk-forward-a4")
         self.assertEqual(report["model"], {
-            "features": 286,
+            "features": 392,
             "seeds": [42, 7, 2026],
+            "missing_policy": "nan",
+            "headline_arm": "a4",
         })
         self.assertEqual(report["protocol"]["scope"], "clean")
         self.assertEqual(len(report["blocks"]), 3)
         self.assertTrue(all(block["tag"] == "clean" for block in report["blocks"].values()))
 
         blocks = list(report["blocks"].values())
+        for block in blocks:
+            self.assertEqual(
+                set(block["arms"]), {"a4", "a4 - availability", "v13 recipe", "v12"}
+            )
         self.assertEqual(sum(block["test_rows"] for block in blocks), 17_986)
         self.assertEqual(sum(block["player_gameweeks"] for block in blocks), 17_622)
         self.assertEqual(
@@ -176,7 +184,7 @@ class WalkForwardReportTests(unittest.TestCase):
         accuracy = (ROOT / "docs" / "ACCURACY.md").read_text()
         readme = (ROOT / "README.md").read_text()
 
-        for expected in ("0.6090", "0.6097", "0.5321", "0.5641", "0.5044"):
+        for expected in ("0.6117", "0.6124", "0.5321", "0.5560", "0.5044"):
             self.assertIn(expected, accuracy)
             self.assertIn(expected, readme)
         for stale in ("0.6072", "0.5602", "0.0558"):
@@ -224,6 +232,10 @@ class RetainedBaselineReportTests(unittest.TestCase):
             predictions.duplicated(["season", "gameweek", "fpl_code"]).any()
         )
         self.assertIn("dastan_without_ep_next", predictions)
+        self.assertEqual(
+            set(report["comparisons"]), {"FPL ep_next", "Last appearance points",
+                                         "Last-5 appearance mean", "Price"}
+        )
 
         comparison = report["comparisons"]["FPL ep_next"]
         self.assertEqual(comparison["coverage"]["rows"], 17_307)

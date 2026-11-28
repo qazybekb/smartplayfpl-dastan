@@ -5,9 +5,11 @@ Dastan supports two different reproducibility checks:
 1. **Release verification** hashes the checked-in artifacts and validates their keys,
    shapes, deadline rules, and identity derivations. It is offline and exact.
 2. **Source reconstruction** downloads provider-level inputs, rebuilds the canonical
-   joins and 304-column frame, and compares the candidate with the release. Raw
+   joins and 406-column A4 frame, and compares the candidate with the release. Raw
    Understat responses can change after statistical corrections, so this check reports
-   drift instead of pretending a later download is byte-identical.
+   drift instead of pretending a later download is byte-identical. The reconstruction
+   covers the six completed seasons: the 2026-27 rows are first-party captures
+   ([`DATA.md`](DATA.md) §4), not something the pinned archives can regenerate.
 
 Model retraining itself remains `python -m dastan.reproduce` and starts from the exact
 checked-in frame.
@@ -78,8 +80,10 @@ Every run writes `downloads.json` with source commits, byte sizes, and SHA-256 h
 The build writes `rebuild_manifest.json` with output hashes and the exact source-manifest
 hash. Keep both manifests with any published reconstruction result.
 
-For a new season, advance the two source commits only after verifying they contain
-every gameweek through the intended cutoff. The dataset CLI accepts registered seasons
+The pinned commits predate the 2026-27 season. They are deliberately not advanced in this
+release: that needs a reviewed rebuild showing the newer commits reproduce the published
+2026-27 rows. For a new season, advance the two source commits only after verifying they
+contain every gameweek through the intended cutoff. The dataset CLI accepts registered seasons
 plus the immediate season named by the checked-in FPL roster. New-season player joins
 derive from the versioned operational mapping, and the build stops until every current
 club has an Understat identity. The full maintenance sequence is in
@@ -96,20 +100,44 @@ The reconstruction performs these steps:
 4. Join Understat player matches by numeric ID and match date, and team histories by
    normalized club name and date.
 5. Recreate OpenFPL player, team, opponent, venue, and league-rank rolling features.
+   Understat player matches that FPL says were played but Understat does not list stay
+   **missing** instead of becoming 0 (`dastan.rebuild.features.understat_uncollected_mask`).
 6. Add Dastan availability, defensive-contribution, start-rate, rest, congestion, and
-   opponent-allowed families.
+   opponent-allowed families. FPL's `starts` for 2022-23 GW1-15 and the pre-2025-26
+   `ar_opp_*` windows are set to missing.
 7. Shift every historical feature and anchor double-gameweek histories to the common
-   FPL deadline.
-8. Rebuild `ep_next` and signal tables only from snapshots that name the gameweek as
+   FPL deadline. Team, opponent and league-rank windows are then **recomputed as of the
+   deadline** (`apply_deadline_team_state`): the OpenFPL-style kickoff-anchored join is
+   used only to carry the columns through.
+8. Add the 102 frame-level A4 features (`dastan/rebuild/v14_frame.add_v14_features`,
+   arithmetic in `dastan/rebuild/v14_features.py`). It verifies that the frozen position
+   priors still equal what this frame's 2020-24 seasons fit, and refuses to continue if
+   they do not.
+9. Rebuild `ep_next` and signal tables only from snapshots that name the gameweek as
    `is_next`, agree on its deadline, and were captured before the deadline with a
    five-minute safety buffer.
 
-The full smoke-tested reconstruction produces all 163,072 release keys, all 304 frame
-columns, 4,560 EPL team-match rows, 142,173 `ep_next` rows, and 137,982 signal rows. The
-two pre-deadline tables are semantically identical to the release after sorting by
-`(season, gameweek, fpl_code)`. Feature-value differences can remain where Understat's
-current response differs from the historical release capture; `compare` quantifies
-those rows and columns with an explicit numeric tolerance.
+**What was and was not re-run for A4.** The previous release's full-reconstruction
+smoke test (all 163,072 keys, 4,560 EPL team-match rows, 142,173 `ep_next` rows, 137,982
+signal rows) was not repeated end to end for A4: it downloads the whole pinned archive
+and Understat fallbacks, and the repaired columns depend on Understat gaps that the
+archive may fill differently. What *was* checked, from the raw inputs behind the release:
+
+- `compute_v14_features` reproduces all 102 frame-level A4 columns of the released frame
+  (value agreement within 1e-9 and an identical missing pattern) from FPL's per-match xG,
+  the Understat team matches, and the frame's own release windows; the frozen priors
+  equal what the frame's 2020-24 seasons fit;
+- `apply_deadline_team_state` reproduces the 120 float `team_*` / `opp_*` columns of the
+  released frame the same way;
+- the unit tests in `tests/test_a4.py` check the arithmetic on a synthetic league: no
+  future match can enter a feature, a gameweek scored with only earlier data equals the
+  same gameweek inside the full frame, and double-gameweek history is shared.
+
+The two pre-deadline tables are semantically identical to the release after sorting by
+`(season, gameweek, fpl_code)` for the completed seasons, as before. Feature-value
+differences can remain where Understat's current response differs from the historical
+release capture; `compare` quantifies those rows and columns with an explicit numeric
+tolerance and reports the 2026-27 keys as `release_only_keys`.
 
 ## Exactness boundaries
 

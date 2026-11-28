@@ -1,7 +1,8 @@
 # Dastan
 
 **An open-source expected-points model for Fantasy Premier League.**
-Six seasons, 163,072 player-fixtures, 286 features, weights included.
+Six completed seasons plus 2026-27 GW1-11, 170,308 player-fixtures, 392 features,
+weights included. This is release **1.2.0 ("A4")**.
 
 Named after [Dastan Satpayev](https://en.wikipedia.org/wiki/Dastan_Satpayev), the first
 Kazakh footballer signed by an English Premier League club.
@@ -53,12 +54,14 @@ Predicting:
 import pandas as pd
 from dastan import data, predictor
 
-df = data.load()                              # 163,072 rows, all six seasons
-model = predictor.Dastan()                    # the released weights
+df = data.load()                              # 170,308 rows: 2020-21 .. 2026-27 GW11
+model = predictor.Dastan()                    # the released weights; reads missing_policy
+                                              # ("nan") from models/train_metadata.json
 out = model.predict_frame(df, with_parts=True)
 
 # Names are a separate lookup: the frame is keyed by fpl_code, which is stable across
-# seasons. FPL's `element` id is not -- 1,130 of 1,959 players had theirs change.
+# seasons. FPL's `element` id is not -- 1,130 of the 1,959 players in 2020-26 had theirs
+# change.
 players = pd.read_csv("data/players.csv")
 out = out.merge(players[["season", "fpl_code", "player_name"]],
                 on=["season", "fpl_code"], how="left")
@@ -77,19 +80,44 @@ curve and are constrained so `p_any >= p60`, `expected_minutes >= 60*p60`, and
 
 The headline evaluation contains **24 clean gameweeks, 17,986 player-fixtures, and
 17,622 player-gameweeks** from 2024-25 GW15-38. Each block is walk-forward: Dastan is
-retrained without its test window, using the exact current 286-feature contract and
-three seeds whose predictions are averaged. Metrics are calculated inside each
-gameweek and then averaged, never pooled across a season.
+retrained without its test window, using the exact current 392-feature contract, missing
+values kept as NaN, and three seeds whose predictions are averaged. Metrics are calculated
+inside each gameweek and then averaged, never pooled across a season.
+
+### A4 against the previous release, same protocols
+
+| measure | previous release | A4 | change | against the 0.0061 floor |
+|---|---:|---:|---:|---|
+| clean walk-forward, all players | 0.6090 | 0.6117 | +0.0027 | inside the 0.0061 noise floor |
+| clean walk-forward, 60+ minutes | 0.3977 | 0.4058 | +0.0081 | above the noise floor |
+| advantage over FPL `ep_next`, all players | 0.0776 | 0.0803 | +0.0027 | inside the 0.0061 noise floor |
+| advantage over FPL `ep_next`, 60+ minutes | 0.0824 | 0.0906 | +0.0082 | above the noise floor |
+| OpenFPL regime, all players | 0.5641 | 0.5560 | -0.0081 | below the noise floor (worse) |
+| OpenFPL regime, 60+ minutes | 0.2626 | 0.2643 | +0.0017 | inside the 0.0061 noise floor |
+| 60-minute AUC (clean) | 0.9538 | 0.9537 | -0.0001 | not a decision score |
+| MAE, all players (clean) | 0.918 | 0.920 | +0.003 | lower is better |
+| MAE, 60+ minutes (clean) | 2.171 | 2.159 | -0.012 | lower is better |
+
+**A4 is not a clear headline improvement,** and this repository says so rather than
+leading with its best column. The all-player clean score moves inside the noise floor, the
+60-minute clean score rises just above it, and under the OpenFPL regime the all-player
+score is worse than the previous release's. The case for A4 is a repaired frame (seven
+documented defects, see [docs/DATA.md](docs/DATA.md)), a missing-value policy that no
+longer turns gaps into zeros, and the unofficial experiments in
+[docs/FEATURES.md](docs/FEATURES.md), which prefer A4 where the old frame was most
+broken. **2026-27 GW5-11 was inspected repeatedly while A4 was chosen, so it is not a
+holdout; the 2024-25 blocks had a pooled summary viewed during selection, though nothing
+was tuned on them.**
 
 ### Dastan on every clean evaluation row
 
 | metric | all players | starters only | what it means |
 |---|---:|---:|---|
-| objective | **0.6090** | **0.3977** | ranking score; higher is better, not a percentage |
-| Spearman | 0.7461 | 0.2879 | correlation of the full predicted and actual ranks |
-| NDCG@10 | 0.4720 | 0.5076 | quality of the predicted top ten |
-| MAE | **0.918 pts** | 2.172 pts | absolute points error; lower is better |
-| mean prediction / actual | 1.121 / 1.133 | 2.695 / 3.525 | calibration; starter projections are conservative |
+| objective | **0.6117** | **0.4058** | ranking score; higher is better, not a percentage |
+| Spearman | 0.7466 | 0.3004 | correlation of the full predicted and actual ranks |
+| NDCG@10 | 0.4768 | 0.5113 | quality of the predicted top ten |
+| MAE | **0.920 pts** | 2.159 pts | absolute points error; lower is better |
+| mean prediction / actual | 1.128 / 1.133 | 2.696 / 3.525 | calibration; starter projections are conservative |
 
 Objective is `0.5 × Spearman + 0.5 × NDCG@10`. It measures selection quality, not the
 probability that a forecast is "correct". MAE should not be compared across the two
@@ -102,26 +130,27 @@ restricts **both models to the rows where it exists**.
 
 | cohort | Dastan | FPL `ep_next` | delta |
 |---|---:|---:|---:|
-| all players | **0.6097** | 0.5321 | **+0.0776** |
-| starters only | **0.3963** | 0.3139 | **+0.0824** |
+| all players | **0.6124** | 0.5321 | **+0.0803** |
+| starters only | **0.4045** | 0.3139 | **+0.0906** |
 
 `ep_next` covers **17,307 player-gameweeks (98.2%)** here. Both methods are rescored
 on that subset; missing FPL forecasts are never turned into zero.
 
-Because `ep_next` is also an input, the same architecture was retrained without it.
-That arm still scores **0.6079** against FPL at 0.5321 on the identical rows, an
-advantage of **+0.0758**. Adding `ep_next` back changes Dastan's objective by only
-**+0.0018** across all 17,622 clean rows (paired 95% interval **-0.0065 to +0.0113**),
+Because `ep_next` is also an input, the same architecture was retrained without it, dropping
+all three columns that carry it (`ar_ep_next`, `ep_next_clean`, `snap_ep_missing`). That arm
+still scores **0.6105** against FPL at 0.5321 on the identical rows, an
+advantage of **+0.0784**. Adding `ep_next` back changes Dastan's objective by only
+**+0.0019** across all 17,622 clean rows (paired 95% interval **-0.0045 to +0.0090**),
 so this benchmark win does not depend on echoing FPL's forecast. For the full model,
-the paired 95% interval is **+0.0526 to +0.1033** for objective and **0.121 to 0.161
+the paired 95% interval is **+0.0562 to +0.1042** for objective and **0.118 to 0.158
 points** for MAE reduction.
 
 ### Other sanity checks, on paired rows
 
-| cohort | Dastan | previous-five mean | last match | price (rank-only) | v12 recipe |
-|---|---:|---:|---:|---:|---:|
-| all players | **0.6090–0.6093** | 0.5317 | 0.4978 | 0.3571 | 0.5937 |
-| starters only | **0.3977–0.3981** | 0.2760 | 0.2342 | 0.3584 | 0.3892 |
+| cohort | Dastan | previous-five mean | last match | price (rank-only) | previous recipe, repaired data | v12 recipe |
+|---|---:|---:|---:|---:|---:|---:|
+| all players | **0.6117–0.6119** | 0.5317 | 0.4977 | 0.3571 | 0.6098 | 0.5871 |
+| starters only | **0.4058–0.4062** | 0.2760 | 0.2343 | 0.3584 | 0.3947 | 0.3868 |
 
 The small Dastan range reflects each baseline's eligible-row subset. Price is a
 ranking baseline only: a price MAE would compare £0.1m units with FPL points and mean
@@ -129,10 +158,10 @@ nothing.
 
 ### Practical reading
 
-- The 60-minute head has **0.9538 AUC** out of sample. That is ranking AUC, not 95.38%
+- The 60-minute head has **0.9537 AUC** out of sample. That is ranking AUC, not 95.37%
   classification accuracy.
-- Dastan's predicted top ten contains **1.88 of the actual top ten** on average.
-- Its top-ranked player finishes in the actual top ten in **10 of 24 gameweeks (41.7%)**.
+- Dastan's predicted top ten contains **1.96 of the actual top ten** on average.
+- Its top-ranked player finishes in the actual top ten in **11 of 24 gameweeks (45.8%)**.
 
 Full baseline tables, per-block detail, calibration, coverage and caveats are in
 [docs/ACCURACY.md](docs/ACCURACY.md). The generated
@@ -148,10 +177,10 @@ python -m dastan.benchmark_baselines \
 
 ### What we will not claim
 
-Against the v12 recipe, Dastan gains **+0.0153 on all players** and **+0.0085 on
-starters** in this rerun. Availability by itself adds **+0.0044 all / +0.0001
-starters** over the rest of v13—below the predeclared 0.0061 keep margin on these
-windows. If your problem is "rank players already known to start," do not infer an
+Against the v12 recipe, Dastan gains **+0.0246 on all players** and **+0.0190 on
+starters** in this rerun. Availability by itself adds **+0.0097 all / +0.0028
+starters** over the rest of A4 on these windows (the 0.0061 keep margin is the yardstick).
+If your problem is "rank players already known to start," do not infer an
 availability-feature advantage from the headline result.
 
 Also worth knowing: **price alone scores 0.3584 on starters.** The market is good;
@@ -161,7 +190,10 @@ check any model against it.
 
 ## Against OpenFPL
 
-Dastan's feature engineering is **OpenFPL's**, used as code rather than reimplemented:
+Dastan's rolling feature engineering is **OpenFPL's**, used as code rather than reimplemented. The
+A4 team ratings (attack/defence multipliers, decay 0.6, a five-match prior) and the share
+priors (GK 700 / DEF 15 / MID 6 / FWD 60) follow
+[AIrsenal](https://github.com/alan-turing-institute/AIrsenal)'s `XGTeamModel` (MIT):
 
 > Groos, D. *OpenFPL: An open-source forecasting method rivaling
 > state-of-the-art Fantasy Premier League services.*
@@ -174,6 +206,7 @@ Dastan's feature engineering is **OpenFPL's**, used as code rather than reimplem
 | Team rolling features (60) | **OpenFPL**, exact |
 | Opponent rolling features (60) | OpenFPL, extended by 2 stats |
 | Availability, context, defensive-contribution, pre-deadline signals (51) | Dastan |
+| A4: team ratings, rates, shares, FPL-xG windows, structural points, snapshot flags (106) | Dastan, with AIrsenal-style team ratings and share priors |
 | Model | Dastan |
 
 What is **not** taken is OpenFPL's estimator — roughly 250 genetically-searched RF/XGB
@@ -186,26 +219,27 @@ tree splits are invariant to monotone rescaling.
 Both models score on **identical rows** under a controlled regime: train
 2020-21..2023-24, early stop 2024-25, test 2025-26 GW1-24, 18,173 player-gameweeks.
 Dastan is averaged over all three published seeds. Both models train without the test
-season and Dastan's usual six-season advantage is **not** a factor.
+season and Dastan's usual extra seasons are **not** a factor.
 
 | cohort | Dastan | OpenFPL | delta |
 |---|---|---|---|
-| **all players** | **0.5641** | 0.5044 | **+0.0597** |
-| starters only | 0.2626 | 0.2564 | +0.0062 |
+| **all players** | **0.5560** | 0.5044 | **+0.0516** |
+| starters only | 0.2643 | 0.2564 | +0.0079 |
 
 | metric (all players) | Dastan | OpenFPL |
 |---|---|---|
-| Spearman | 0.7539 | 0.6961 |
-| NDCG@10 | 0.3744 | 0.3128 |
-| MAE | **0.948** | 1.167 |
-| RMSE | **1.928** | 2.017 |
+| Spearman | 0.7533 | 0.6961 |
+| NDCG@10 | 0.3586 | 0.3128 |
+| MAE | **0.960** | 1.167 |
+| RMSE | **1.929** | 2.017 |
 
 The paired gameweek-bootstrap interval for the full-pool decision-score delta is
-**+0.0412 to +0.0798**. Dastan's MAE is lower by 0.219 points per player-gameweek.
+**+0.0344 to +0.0700**. Dastan's MAE is lower by 0.207 points per player-gameweek.
+**The previous release's run of this same protocol scored 0.5641 (delta +0.0597); A4 is -0.0081 lower.**
 
-**On 60-minute players the two are indistinguishable.** The +0.0062 interval is
-−0.0093 to +0.0224. OpenFPL is marginally better on Spearman (0.1334 vs 0.1266) and
-MAE (2.319 vs 2.340); Dastan is better on NDCG@10 (0.3987 vs 0.3794).
+**On 60-minute players the two are indistinguishable.** The +0.0079 interval is
+-0.0097 to +0.0257. OpenFPL's Spearman is 0.1334 against Dastan's 0.1392, and its MAE
+2.319 against 2.339; Dastan is better on NDCG@10 (0.3893 vs 0.3794).
 
 ### Where the difference comes from
 
@@ -213,17 +247,17 @@ Following OpenFPL's return categories, RMSE on the same 18,173 rows is:
 
 | realized return | Dastan | OpenFPL | lower error |
 |---|---:|---:|---|
-| 0 minutes | **0.583** | 0.964 | Dastan |
-| played, ≤2 points | **1.381** | 1.518 | Dastan |
-| 3–4 points | 1.442 | **1.304** | OpenFPL |
-| ≥5 points | 5.756 | **5.675** | OpenFPL |
+| 0 minutes | 0.596 | 0.964 | Dastan |
+| played, ≤2 points | 1.391 | 1.518 | Dastan |
+| 3–4 points | 1.457 | 1.304 | OpenFPL |
+| ≥5 points | 5.739 | 5.675 | OpenFPL |
 
 So the full-pool advantage is participation and low-return prediction. **OpenFPL is
 slightly better on tickers and haulers.** That qualification matters more than the
 headline win.
 
 On the 17,888 rows with provenance-checked FPL projections, the three-way decision
-scores are **Dastan 0.5648, OpenFPL 0.5048, FPL `ep_next` 0.4946**. The previous-five
+scores are **Dastan 0.5566, OpenFPL 0.5048, FPL `ep_next` 0.4946**. The previous-five
 baseline scores 0.4883 on its 17,927 eligible rows.
 
 These numbers are lower than the walk-forward figures above because this regime trains
@@ -244,7 +278,7 @@ predictions are unavailable for these rows, and this benchmark is one gameweek a
 ## The model
 
 A single regressor trained on FPL points spends its capacity learning that most players
-score nothing — about 62% of player-gameweeks here are zero minutes. So the target is
+score nothing — about 59% of player-fixtures here are zero minutes. So the target is
 decomposed instead:
 
 ```
@@ -274,13 +308,13 @@ position — never loaded from elsewhere, which would be model-selection leakage
 
 | file | rows | what |
 |---|---|---|
-| `data/features.parquet` | 163,072 | the training frame, six seasons, deadline-anchored |
-| `data/pre_deadline_ep_next.parquet` | 142,173 | FPL's own projection, provenance-checked |
-| `data/pre_deadline_signals.parquet` | 137,982 | status, chance of playing, set-piece order, age |
+| `data/features.parquet` | 170,308 | the training frame (406 columns), deadline-anchored: 2020-26 and 2026-27 GW1-11 |
+| `data/pre_deadline_ep_next.parquet` | 149,368 | FPL's own projection, provenance-checked |
+| `data/pre_deadline_signals.parquet` | 145,177 | status, chance of playing, set-piece order, age |
 | `data/openfpl_predictions.csv` | 18,173 | OpenFPL's predictions, for the head-to-head |
-| `data/players.csv` | 4,717 | `fpl_code` → name and position, per season |
-| `data/mappings/fpl_understat_training_snapshot.csv` | 1,564 | exact historical IDs present in the release |
-| `data/mappings/fpl_understat_players.csv` | 1,564 | audited historical IDs recommended for new joins |
+| `data/players.csv` | 5,391 | `fpl_code` → name and position, per season |
+| `data/mappings/fpl_understat_training_snapshot.csv` | 1,681 | exact historical IDs present in the release |
+| `data/mappings/fpl_understat_players.csv` | 1,681 | audited historical IDs recommended for new joins |
 | `data/mappings/current_fpl_understat_players.csv` | 1,738 | latest versioned operational player registry; 1,686 mapped |
 | `data/mappings/current_fpl_understat_clubs.csv` | 30 | latest versioned operational club registry; 30 mapped |
 | `data/mappings/fpl_understat_current.csv` | 654 | complete 2026-27 roster; 627 mapped, 27 unresolved |
@@ -294,9 +328,15 @@ names the gameweek as `is_next`, agrees on its deadline, **and was captured befo
 Median capture is 4.3 hours pre-deadline; zero rows come from after. Without that check
 these columns are the answer key rather than a feature.
 
-**Missing is `-1`, never `0`.** 54,430 rows carry a genuine `ep_next` of exactly zero.
-Collapsing "no snapshot" into "FPL expects nothing" teaches the model that two very
-different events are the same.
+**Missing is `-1` in the raw snapshot columns, never `0`, and A4 flags it.** 57,393 rows
+carry a genuine `ep_next` of exactly zero, and 2,467 a genuine -1.0. Collapsing "no
+snapshot" into "FPL expects nothing" teaches the model that different events are the same,
+so `snap_*_missing`, `ep_next_clean` and `sig_chance_playing_clean` separate them.
+
+**Missing is NaN everywhere else, and the model reads it as NaN.** The previous release
+zero-filled every gap; the A4 weights were trained with gaps kept missing and declare
+`"missing_policy": "nan"`. See [docs/DATA.md](docs/DATA.md) for the seven repairs to the
+old frame.
 
 ---
 
@@ -309,15 +349,18 @@ python -m dastan.datasets verify       # verify release data hashes and invarian
 python -m dastan.mappings              # verify the published FPL-to-Understat mapping
 python -m dastan.reproduce             # retrain and require equivalent holdout quality
 python -m dastan.reproduce --strict    # require identical artefacts on the release platform
-python -m dastan.train --out experiments/my-model
+python -m dastan.train --out experiments/my-model   # trains the A4 plan: through 2026-27 GW3
 python -m dastan.evaluate --scope clean --seeds 3  # walk-forward vs paired baselines
 python -m dastan.benchmark_openfpl --seeds 3       # controlled, identical-row head-to-head
 ```
 
 `models/` contains a 40-file public contract: the 38-file production contract plus
 the two public-only inputs needed for retraining (`hyperparameters.json` and
-`core_feature_cols.json`). Thirty-six files are required for inference, including the
-coherent minutes calibration. `models/artifact_manifest.json` fingerprints the full
+`core_feature_cols.json`). The 38 production files are what inference needs, including the
+coherent minutes calibration. `python -m dastan.reproduce --strict` retrains from the
+published frame and, on the release platform (CPU, XGBoost 3.2.0), reproduces every head,
+calibration, blend weight and minutes curve byte for byte; only `train_metadata.json`,
+which records its own timestamp, differs. `models/artifact_manifest.json` fingerprints the full
 contract and records the corresponding production commit and mapping release. Trained
 heads, feature order, calibrations, blend weights, and serving metadata are byte-for-byte
 copies of the 38-file production contract recorded in that manifest.
@@ -337,8 +380,11 @@ SHA-256 manifests. See [`docs/REBUILDING_DATA.md`](docs/REBUILDING_DATA.md) for 
 pins, measured reconstruction coverage, and the boundary between exact release bytes
 and mutable Understat data.
 
-Mid-season and annual releases use a separate prepare → review → accept → train →
-promote workflow. No season number is edited in Python, and candidate training refuses
+The published weights train through 2026-27 GW3 and early-stop, calibrate and blend on
+GW4-11. They are therefore **in-sample for every window above except the OpenFPL regime**,
+which retrains from scratch; the released weights are for use, the walk-forward numbers
+are for judging the recipe. Mid-season and annual releases use a separate prepare →
+review → accept → train → promote workflow. No season number is edited in Python, and candidate training refuses
 to start if an accepted hash changes. See [`docs/RETRAINING.md`](docs/RETRAINING.md).
 
 The default reproduction threshold is the documented 0.0106 single-seed objective
@@ -353,7 +399,8 @@ margin applies to the three-seed experiment protocol, not this one-seed check.
 ## What we tested and rejected
 
 [docs/FEATURES.md](docs/FEATURES.md) lists eleven candidate families that were built,
-measured and thrown away, with numbers. Highlights:
+measured and thrown away, with numbers; it also holds the A4 evidence, with its
+selection caveats. Highlights:
 
 - **Declared set-piece taker order: +0.0003.** Sounds strictly better than inferred
   penalty share. Five windows of scoring history has already learned who takes them.
@@ -374,10 +421,13 @@ removal at a coin flip. It is documented rather than quietly left looking justif
 
 - **Premier League fixtures only.** A player who went 90 minutes in the Europa League on
   Thursday looks fully rested. This is the most promising open lead in the repo.
-- **Starters cohort is not improved** by the added features. See above.
+- **The starters cohort moved, modestly.** A4 is +0.0111 above the previous recipe on the same
+  repaired data (positive in all three blocks), but the all-player pool does not move, and
+  price alone is still a strong starter baseline. Treat the starter gain as promising, not
+  settled: one season, three blocks.
 - **Absolute values are conservative for starters** — the model under-predicts them by
   0.83 points on average. It ranks well; do not read the level as a point estimate.
-- **Top-10 overlap is 0.188.** Of the ten highest scorers in a gameweek, about 1.9 were
+- **Top-10 overlap is 0.196.** Of the ten highest scorers in a gameweek, about 2.0 were
   in our predicted ten. That is close to the realistic ceiling, and any FPL model
   claiming dramatically better is probably scoring pooled or leaking.
 - **Not a squad optimiser.** This produces expected points. Turning those into
@@ -391,7 +441,8 @@ The most useful contributions, in order:
 
 1. **All-competition minutes** — European and domestic cup fixtures, to make congestion
    real.
-2. **Anything that improves the starters cohort.** Nothing we tried did.
+2. **Anything that improves the starters cohort.** A4's families are the first thing that
+   did, by +0.0111 on the clean blocks; a second season of evidence would settle it.
 3. **Re-test the families in FEATURES.md §"tested earlier"** — those were screened under
    a protocol now known to be unreliable, so they are unproven rather than disproven.
 
