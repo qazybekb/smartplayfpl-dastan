@@ -304,33 +304,6 @@ class MissingPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             model.design_matrix(frame, ["a"], "median")
 
-    def test_released_metadata_declares_nan_and_the_predictor_reads_it(self) -> None:
-        from dastan.predictor import Dastan
-
-        metadata = json.loads((ROOT / "models" / "train_metadata.json").read_text())
-        self.assertEqual(metadata["missing_policy"], "nan")
-        self.assertEqual(Dastan().missing_policy, "nan")
-        with tempfile.TemporaryDirectory() as directory:       # metadata that predates the field
-            copy = Path(directory)
-            for name in ("feature_cols.json", "bucket_calibration.json", "blend.json",
-                         "minutes_calibration.json"):
-                (copy / name).write_bytes((ROOT / "models" / name).read_bytes())
-            legacy = {k: v for k, v in metadata.items() if k != "missing_policy"}
-            (copy / "train_metadata.json").write_text(json.dumps(legacy))
-            self.assertEqual(Dastan(copy).missing_policy, "zero")
-
-    def test_policy_changes_predictions_when_features_are_missing(self) -> None:
-        from dastan.predictor import Dastan
-
-        frame = data.load().query("season == '2026-27' and gameweek == 11").head(200).copy()
-        reference = Dastan()
-        a = reference.predict_frame(frame)["xpts"].to_numpy()
-        zeroed = Dastan()
-        zeroed.missing_policy = "zero"
-        b = zeroed.predict_frame(frame)["xpts"].to_numpy()
-        self.assertTrue(frame[reference.features].isna().any().any())
-        self.assertGreater(np.abs(a - b).max(), 0.0)
-
 
 class ReleasedFrameTests(unittest.TestCase):
     def test_loader_adds_the_snapshot_flags_without_changing_raw_columns(self) -> None:

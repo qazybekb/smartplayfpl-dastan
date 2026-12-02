@@ -1,242 +1,103 @@
 #!/usr/bin/env python3
-"""Retrain Dastan in a temporary directory and compare it with the release.
+"""Retrain Dastan from the published frame and compare it with the released weights.
 
-    python -m dastan.reproduce --n-jobs 8
+    python -m dastan.reproduce --n-jobs 8 [--strict]
 
-This is stronger than ``dastan.verify``: verify checks that the published weights
-reload and score, while this command starts from the published training frame and fits
-every head again. The default check requires equivalent holdout quality across CPU
-architectures; ``--strict`` additionally requires identical fitted artefacts.
+Stronger than ``dastan.verify``: verify reloads the released files, while this starts
+from the published training frame, fits every model of all four members again in a
+temporary directory, and compares the two on the fitting holdout (2026-27 GW4-11).
+
+By default the retrained model must score within the measured seed noise of the release
+(0.0106 on the decision score). ``--strict`` also requires every prediction to match to
+``--atol``. That holds on the release platform: x86-64 Linux, CPU, Python 3.12 with the
+pinned LightGBM 4.7.0 and XGBoost 3.2.0, and ``--n-jobs 8``, the thread count the release
+was trained with (LightGBM's histogram sums, and so its trees, can depend on it).
+Model files are also compared byte for byte, for information: LightGBM writes the thread
+count into each file, so they can only be identical at ``--n-jobs 8``.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import lightgbm
 import numpy as np
 import xgboost
 
-from . import data
-from .metrics import collapse_to_player_gameweek, score
-from .model import POSITIONS
-from .predictor import Dastan
-from .train import HOLDOUT, HOLDOUT_SEASON, ROOT
+from . import a5, seasons
+from .metrics import score
+from .serving import score_a5_sequential
 
-EXPECTED_XGBOOST = "3.2.0"
+ROOT = Path(__file__).resolve().parent.parent
+PINNED = {"lightgbm": "4.7.0", "xgboost": "3.2.0"}
+COMPARED = ("TWR", "STACKR", "HURR", "A4R", "A5", "p_play", "p_60")
 DEFAULT_ATOL = 1e-6
-# Reproduction fits one seed, so use the measured single-seed objective noise.
 DEFAULT_OBJECTIVE_ATOL = 0.0106
 
 
-def _json(path: Path):
-    return json.loads(path.read_text())
-
-
-# Early stopping records the best validation score as a decimal string in
-# learner.attributes.best_score. Prediction never reads it, and its last digits differ
-# between Apple silicon generations even when every tree, split and leaf is identical
-# (about 1e-11 between the release machine and an M1 CI runner). It is the only field
-# allowed to differ, and only within this relative tolerance; everything else in a
-# model file, best_iteration included, must match exactly.
-BEST_SCORE_RTOL = 1e-9
-
-
-def model_file_match(released: bytes, candidate: bytes) -> str:
-    """'identical' (same bytes), 'equivalent' (same except best_score noise) or 'different'."""
-    if released == candidate:
-        return "identical"
-    try:
-        a, b = json.loads(released), json.loads(candidate)
-        a_attrs = a["learner"]["attributes"]
-        b_attrs = b["learner"]["attributes"]
-        a_score = float(a_attrs.pop("best_score"))
-        b_score = float(b_attrs.pop("best_score"))
-    except (KeyError, TypeError, ValueError):
-        return "different"
-    if a != b:
-        return "different"
-    tolerance = BEST_SCORE_RTOL * max(1.0, abs(a_score), abs(b_score))
-    return "equivalent" if abs(a_score - b_score) <= tolerance else "different"
-
-
-def _model_files() -> list[str]:
-    names: list[str] = []
-    for pos in POSITIONS:
-        names.extend([
-            f"p60_{pos}.json",
-            f"non60_{pos}.json",
-            f"bucket_{pos}.json",
-            *(f"bucketreg_{pos}_{k}.json" for k in range(4)),
-            f"direct_{pos}.json",
-        ])
-    return names
-
-
-def _scores(out) -> dict[str, dict]:
-    players = collapse_to_player_gameweek(
-        out.assign(pred=out["xpts"], actual=out["target_points"]), "pred"
-    )
+def _scores(rows, scores) -> dict:
+    frame = rows[["season", "gameweek", "fpl_code", "target_points", "minutes"]].assign(
+        pred=scores["xpts"].to_numpy())
+    players = frame.groupby(["season", "gameweek", "fpl_code"], as_index=False).agg(
+        pred=("pred", "sum"), actual=("target_points", "sum"), minutes=("minutes", "sum"))
     return {cohort: score(players, "pred", cohort) for cohort in ("all", "starters")}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-jobs", type=int, default=8)
-    ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--atol", type=float, default=DEFAULT_ATOL)
     ap.add_argument("--objective-atol", type=float, default=DEFAULT_OBJECTIVE_ATOL)
-    ap.add_argument(
-        "--strict",
-        action="store_true",
-        help="require byte-identical model files, fitted config, and predictions",
-    )
+    ap.add_argument("--strict", action="store_true",
+                    help="also require every prediction to match the release to --atol")
     args = ap.parse_args()
 
-    if xgboost.__version__ != EXPECTED_XGBOOST:
-        raise SystemExit(
-            f"reproduction requires xgboost=={EXPECTED_XGBOOST}; "
-            f"found {xgboost.__version__}. Install requirements.txt first."
-        )
+    installed = {"lightgbm": lightgbm.__version__, "xgboost": xgboost.__version__}
+    if installed != PINNED:
+        raise SystemExit(f"reproduction requires {PINNED}; found {installed}. "
+                         "Install requirements.txt first.")
 
-    frame = data.load()
-    holdout = frame[
-        frame["season"].eq(HOLDOUT_SEASON)
-        & frame["gameweek"].between(*HOLDOUT)
-    ]
-    released = Dastan()
-    released_out = released.predict_frame(holdout, with_parts=True)
+    plan = seasons.published_plan()
+    frame = a5.load()
+    holdout = frame[frame["season"].eq(plan.data_season)
+                    & frame["gameweek"].between(*plan.holdout)]
+    released = score_a5_sequential(holdout, a5.MODEL_DIR, verify_integrity=True)
 
     with tempfile.TemporaryDirectory(prefix="dastan-reproduce-") as tmp:
-        candidate_dir = Path(tmp)
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "dastan.train",
-                "--n-jobs",
-                str(args.n_jobs),
-                "--seed",
-                str(args.seed),
-                "--out",
-                str(candidate_dir),
-            ],
-            cwd=ROOT,
-            check=True,
-        )
+        candidate_dir = Path(tmp) / "a5"
+        subprocess.run([sys.executable, "-m", "dastan.train", "--n-jobs", str(args.n_jobs),
+                        "--out", str(candidate_dir)], cwd=ROOT, check=True)
+        candidate = score_a5_sequential(holdout, candidate_dir, verify_integrity=True)
+        files = sorted(p.name for p in a5.MODEL_DIR.iterdir() if p.name != "manifest.json")
+        identical = sum((a5.MODEL_DIR / name).read_bytes() == (candidate_dir / name).read_bytes()
+                        for name in files)
 
-        candidate = Dastan(candidate_dir)
-        candidate_out = candidate.predict_frame(holdout, with_parts=True)
-        if not released_out.index.equals(candidate_out.index):
-            raise SystemExit("retrained predictions do not align with the released rows")
+    if not np.isfinite(candidate.to_numpy(float)).all() or (candidate["xpts"] < 0).any():
+        raise SystemExit("the retrained model produced invalid predictions")
+    worst = {name: float((released[name] - candidate[name]).abs().max()) for name in COMPARED}
+    print(f"\nlightgbm {installed['lightgbm']}, xgboost {installed['xgboost']}, n_jobs {args.n_jobs}")
+    print(f"holdout rows: {len(holdout):,} ({plan.data_season} GW{plan.holdout[0]}-{plan.holdout[1]})")
+    print(f"files byte-identical to the release: {identical}/{len(files)}")
+    print("largest prediction difference: " + ", ".join(f"{k} {v:.1e}" for k, v in worst.items()))
 
-        released_models = ROOT / "models"
-        if _json(released_models / "feature_cols.json") != _json(
-            candidate_dir / "feature_cols.json"
-        ):
-            raise SystemExit("retrained feature columns differ from the release")
-
-        calibration_matches = _json(
-            released_models / "bucket_calibration.json"
-        ) == _json(candidate_dir / "bucket_calibration.json")
-        minutes_matches = _json(
-            released_models / "minutes_calibration.json"
-        ) == _json(candidate_dir / "minutes_calibration.json")
-
-        released_blend = _json(released_models / "blend.json")["per_position_direct_weight"]
-        candidate_blend = _json(candidate_dir / "blend.json")["per_position_direct_weight"]
-        blend_matches = released_blend == candidate_blend
-
-        released_xpts = released_out["xpts"].to_numpy(dtype=float)
-        candidate_xpts = candidate_out["xpts"].to_numpy(dtype=float)
-        if not np.isfinite(candidate_xpts).all() or (candidate_xpts < 0).any():
-            raise SystemExit("retrained model produced invalid xPts")
-        minute_values = candidate_out[
-            ["p60", "p_any", "expected_minutes"]
-        ].to_numpy(dtype=float)
-        minutes_coherent = bool(
-            np.isfinite(minute_values).all()
-            and candidate_out["p_any"].ge(candidate_out["p60"] - 1e-9).all()
-            and candidate_out["expected_minutes"]
-            .ge(60.0 * candidate_out["p60"] - 1e-6)
-            .all()
-            and candidate_out["p_any"]
-            .ge(candidate_out["expected_minutes"] / 90.0 - 1e-9)
-            .all()
-        )
-        if not minutes_coherent:
-            raise SystemExit("retrained model produced incoherent minutes outputs")
-
-        delta = np.abs(released_xpts - candidate_xpts)
-        matches = [
-            model_file_match(
-                (released_models / filename).read_bytes(),
-                (candidate_dir / filename).read_bytes(),
-            )
-            for filename in _model_files()
-        ]
-        exact_models = matches.count("identical")
-        equivalent_models = exact_models + matches.count("equivalent")
-        released_scores = _scores(released_out)
-        candidate_scores = _scores(candidate_out)
-
-        print(f"xgboost: {xgboost.__version__}")
-        print(f"holdout rows: {len(holdout):,}")
-        print(f"model files byte-identical: {exact_models}/{len(_model_files())}")
-        print(
-            "model files identical apart from early-stopping best_score noise: "
-            f"{equivalent_models}/{len(_model_files())}"
-        )
-        print(f"bucket calibration identical: {calibration_matches}")
-        print(f"minutes calibration identical: {minutes_matches}")
-        print(f"release blend weights: {released_blend}")
-        print(f"retrained blend weights: {candidate_blend}")
-        print(f"prediction mean absolute delta: {float(delta.mean()):.12g}")
-        print(f"prediction max absolute delta: {float(delta.max()):.12g}")
-
-        quality_failures = []
-        for cohort in ("all", "starters"):
-            released_obj = released_scores[cohort]["obj"]
-            candidate_obj = candidate_scores[cohort]["obj"]
-            objective_delta = candidate_obj - released_obj
-            print(
-                f"{cohort} objective: release={released_obj:.4f} "
-                f"retrained={candidate_obj:.4f} delta={objective_delta:+.4f}"
-            )
-            if not np.isfinite(candidate_obj) or abs(objective_delta) > args.objective_atol:
-                quality_failures.append(cohort)
-
-        if quality_failures:
-            sys.stdout.flush()
-            raise SystemExit(
-                "retrained objective exceeds the "
-                f"{args.objective_atol:g} equivalence tolerance for: "
-                f"{', '.join(quality_failures)}"
-            )
-
-        if args.strict:
-            strict_failures = []
-            if equivalent_models != len(_model_files()):
-                strict_failures.append("model files")
-            if not calibration_matches:
-                strict_failures.append("bucket calibration")
-            if not blend_matches:
-                strict_failures.append("blend weights")
-            if not minutes_matches:
-                strict_failures.append("minutes calibration")
-            if not np.allclose(released_xpts, candidate_xpts, rtol=0.0, atol=args.atol):
-                strict_failures.append("predictions")
-            if strict_failures:
-                raise SystemExit(
-                    "strict reproduction differs in: " + ", ".join(strict_failures)
-                )
-
-    mode = "strictly" if args.strict else "within the cross-platform quality tolerance"
-    print(f"\nreleased model reproduced {mode} from the published training frame")
+    released_scores, candidate_scores = _scores(holdout, released), _scores(holdout, candidate)
+    failures = []
+    for cohort in ("all", "starters"):
+        before, after = released_scores[cohort]["obj"], candidate_scores[cohort]["obj"]
+        print(f"{cohort} decision score: release {before:.4f}, retrained {after:.4f}, "
+              f"delta {after - before:+.4f}")
+        if not np.isfinite(after) or abs(after - before) > args.objective_atol:
+            failures.append(f"{cohort} decision score")
+    if args.strict and max(worst.values()) > args.atol:
+        failures.append(f"predictions (largest difference {max(worst.values()):.1e} > {args.atol})")
+    if failures:
+        raise SystemExit("reproduction differs in: " + ", ".join(failures))
+    mode = "strictly" if args.strict else "within the seed-noise tolerance"
+    print(f"\nthe released model is reproduced {mode} from the published training frame")
     return 0
 
 

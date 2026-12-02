@@ -15,15 +15,20 @@ python -m pip install -r requirements.txt
 python -m dastan.verify
 python -m dastan.datasets verify
 python -m dastan.artifacts
+python -m dastan.evaluate --check
+python -m dastan.benchmark_openfpl --check
 python -m dastan.benchmark_baselines --check
 python -m dastan.reproduce
 ```
 
-`verify` checks the published weights. `reproduce` retrains every model head in a
-temporary directory and requires equivalent holdout quality within the documented
-0.0106 single-seed noise. It also reports exact artefact and prediction differences.
-Use `python -m dastan.reproduce --strict` on the release platform when changing
-weights. The three-seed evidence standard below uses the tighter 0.0061 keep margin.
+`verify` reloads the 111 published model files, checks them against
+`models/a5/manifest.json`, and compares their predictions with
+`docs/release_reference.parquet`. `reproduce` retrains all four members in a temporary
+directory and requires the decision score on the fitting holdout to be within the
+documented 0.0106 seed noise. It also reports exact file and prediction differences.
+Use `python -m dastan.reproduce --strict` only on the release platform (x86-64 Linux,
+CPU, 8 threads; see [`docs/RETRAINING.md`](docs/RETRAINING.md)) when changing weights.
+The three-seed evidence standard below uses the tighter 0.0061 keep margin.
 
 ## Run an experiment
 
@@ -32,11 +37,12 @@ gitignored `experiments/` directory:
 
 ```bash
 python -m dastan.train --out experiments/candidate
-python -m dastan.evaluate --seeds 3 --out experiments/evaluation.json
-python -m dastan.benchmark_baselines --seeds 3 --n-jobs 8
+python -m dastan.evaluate --out experiments/evaluation.json
+python -m dastan.benchmark_baselines --n-jobs 8
 ```
 
-Changes to the model architecture belong in `dastan/model.py`. Feature-family changes
+Changes to the model belong in `dastan/a5.py` (the four members and their training) and,
+for the XGBoost member, `dastan/model.py`; every member already averages the three seeds. Feature-family changes
 should be expressed through `dastan/data.py` and documented with their provenance.
 
 ## Evidence required
@@ -48,9 +54,10 @@ should be expressed through `dastan/data.py` and documented with their provenanc
 - Compare the effect with the measured 0.0061 keep margin.
 - Do not use a discovery or tuning window as confirmation evidence.
 - Preserve deadline anchoring. Raw snapshot columns keep `-1` for "no snapshot" and are
-  accompanied by the A4 presence flags; a missing value in any other column stays NaN and
-  reaches XGBoost as NaN (`dastan.model.design_matrix`). Never write 0 for a value that
-  was not measured.
+  accompanied by the presence flags (`snap_*_missing`, `ep_next_clean`); a missing value in
+  any other column stays NaN and reaches the trees as NaN (`dastan.model.design_matrix`
+  for XGBoost; LightGBM reads NaN natively). Never write 0 for a value that was not
+  measured.
 - State the missing-value policy of every arm you compare. Weights are only comparable
   with weights trained and scored under the same one.
 - Say which of your evaluation windows you looked at while choosing what to try.
@@ -81,7 +88,8 @@ Include:
 5. Any provenance or licensing implications.
 
 Run `python -m dastan.verify`, `python -m dastan.artifacts`,
-`python -m dastan.datasets verify`, `python -m dastan.benchmark_baselines --check`,
+`python -m dastan.datasets verify`, the three `--check` commands
+(`dastan.evaluate`, `dastan.benchmark_openfpl`, `dastan.benchmark_baselines`),
 and `python -m unittest discover -v` before opening the pull request. Changes to training
 code, dependencies, features, or released weights must also pass
 `python -m dastan.reproduce`. Changes to FPL/Understat identities must pass

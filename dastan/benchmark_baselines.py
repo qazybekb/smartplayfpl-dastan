@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Clean walk-forward benchmark against public, reproducible baselines.
+"""Walk-forward benchmark against public, reproducible baselines.
 
-    python -m dastan.benchmark_baselines --seeds 3 --n-jobs 8
+    python -m dastan.benchmark_baselines --n-jobs 8
 
-The command retrains Dastan, plus a separate arm without ``ep_next``, for the three
-untouched 2024-25 test blocks. It retains the out-of-sample predictions and scores
-every comparison on identical available rows.
+The command retrains Dastan (A5), plus a separate arm without any ``ep_next`` input, for
+the three 2024-25 walk-forward blocks (a development season for A5; see
+dastan/evaluate.py). It retains the out-of-sample predictions and scores every
+comparison on identical available rows.
 It also publishes the position and return-bucket error tables used by OpenFPL, while
 keeping those tables separate from ranking metrics.
 """
@@ -15,14 +16,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from . import data
-from .evaluate import BLOCKS, SEEDS, block_split, run_arm
+from . import a5, data
+from .evaluate import BLOCKS, SEEDS, block_split
 from .metrics import auc, brier, score
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -290,10 +292,10 @@ def build_report(frame: pd.DataFrame, seeds: tuple[int, ...]) -> dict:
     return {
         "schema_version": 2,
         "command": (
-            "python -m dastan.benchmark_baselines " f"--seeds {len(seeds)} --n-jobs 8"
+            "python -m dastan.benchmark_baselines --n-jobs 8"
         ),
         "protocol": {
-            "method": "clean chronological walk-forward",
+            "method": "chronological walk-forward (2024-25 is a development season for A5)",
             "test": "2024-25 GW15-38 in three non-overlapping eight-GW blocks",
             "seeds": list(seeds),
             "metric_aggregation": "score inside each gameweek, then average gameweeks",
@@ -347,11 +349,14 @@ def render_markdown(report: dict) -> str:
         "then averaged.",
         "",
         "```bash",
-        "python -m dastan.benchmark_baselines --seeds 3 --n-jobs 8",
+        "python -m dastan.benchmark_baselines --n-jobs 8",
         "```",
         "",
         f"Scope: **{protocol['gameweeks']} gameweeks, "
-        f"{protocol['player_gameweeks']:,} player-gameweeks**.",
+        f"{protocol['player_gameweeks']:,} player-gameweeks**, {protocol['test']}.",
+        "A5's design was chosen partly on these blocks, so they are development data,",
+        "not a fully independent test. The 2025-26 blocks in",
+        "[`evaluation.json`](evaluation.json) were held out until A5's design was frozen.",
         "",
         "## FPL's projection",
         "",
@@ -504,17 +509,17 @@ def render_markdown(report: dict) -> str:
         "",
         "## Limits of comparison",
         "",
-        "- Eligibility for the `ep_next` comparison is unchanged from the previous release:",
-        "  exactly `-1` is treated as a missing forecast. The A4 snapshot flags show that 252 of",
-        "  the 315 excluded clean-block rows carry a genuine `-1.0` forecast, so FPL's coverage",
-        "  here is slightly understated rather than flattered.",
+        "- In the `ep_next` comparison, exactly `-1` is treated as a missing forecast. The",
+        "  snapshot flags show that 252 of the 315 excluded rows in these blocks carry a genuine",
+        "  `-1.0` forecast, so FPL's coverage here is slightly understated rather than flattered.",
         "- The public benchmark is one gameweek ahead. Historical two- and three-gameweek",
         "  pre-deadline forecasts were not captured, so no multi-horizon claim is made.",
         "- FPL Review is not included. A fair comparison requires licensed forecasts",
         "  captured before the same deadlines; OpenFPL's paper values use a different test",
         "  window and cannot be pasted beside Dastan's numbers.",
-        "- The separate OpenFPL head-to-head retrains both methods under OpenFPL's published",
-        "  regime and scores 18,173 identical rows. See `openfpl_benchmark.json`.",
+        "- The separate OpenFPL head-to-head retrains Dastan under OpenFPL's published regime",
+        "  and scores it against OpenFPL's stored predictions on 18,173 identical rows. See",
+        "  `openfpl_benchmark.json`.",
         "",
         "The machine-readable source is [`baseline_benchmark.json`](baseline_benchmark.json),",
         "and the retained predictions are",
@@ -522,6 +527,32 @@ def render_markdown(report: dict) -> str:
         "",
     ]
     return "\n".join(lines)
+
+
+@contextmanager
+def _without_ep_next():
+    """A5's two feature lists without any column computed from FPL's ep_next.
+
+    a5.train and a5.predict read the lists at call time, so swapping them here retrains
+    the same recipe on 400 and 404 inputs without a second copy of the model code.
+    """
+    saved = a5.LGB_FEATURES, a5.A4R_FEATURES
+    lgb = [c for c in saved[0] if c not in data.EP_NEXT_COLUMNS]
+    a4r = [c for c in saved[1] if c not in data.EP_NEXT_COLUMNS]
+    if len(saved[1]) - len(a4r) != len(data.EP_NEXT_COLUMNS):
+        raise RuntimeError("A5's features do not contain every ep_next column")
+    a5.LGB_FEATURES, a5.A4R_FEATURES = lgb, a4r
+    try:
+        yield
+    finally:
+        a5.LGB_FEATURES, a5.A4R_FEATURES = saved
+
+
+def _a5_player_gameweeks(train, valid, test, n_jobs) -> pd.DataFrame:
+    """Fit A5 and return its test predictions at player-gameweek grain (KEYS, pred, p60)."""
+    model = a5.train(train, valid, n_jobs, log=lambda line: print(f"    {line}", flush=True))
+    fixtures = test[KEYS].join(a5.predict(model, test)[["A5", "p_60"]])
+    return fixtures.groupby(KEYS, as_index=False).agg(pred=("A5", "sum"), p60=("p_60", "mean"))
 
 
 def _prediction_frame(
@@ -546,7 +577,6 @@ def _prediction_frame(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seeds", type=int, default=3)
     parser.add_argument("--n-jobs", type=int, default=8)
     parser.add_argument("--out", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--predictions-out", type=Path, default=DEFAULT_PREDICTIONS)
@@ -562,34 +592,18 @@ def main() -> int:
         help="verify checked-in JSON and Markdown against retained predictions",
     )
     args = parser.parse_args()
-    if not 1 <= args.seeds <= len(SEEDS):
-        raise SystemExit(f"--seeds must be between 1 and {len(SEEDS)}")
-    seeds = SEEDS[: args.seeds]
+    seeds = SEEDS   # every A5 member averages these three; there is no single-seed A5
 
     prediction_source = args.from_predictions
     if args.check and prediction_source is None:
         prediction_source = DEFAULT_PREDICTIONS
     if prediction_source:
-        if args.seeds != len(SEEDS):
-            raise SystemExit(
-                "--seeds applies only when fitting; retained predictions use all 3 seeds"
-            )
         prediction_frame = pd.read_parquet(prediction_source)
         print(f"loaded {len(prediction_frame):,} rows from {prediction_source}")
     else:
-        full = data.load()
-        features = data.shipped_features(full)
-        # `ep_next_clean` and `snap_ep_missing` are the same snapshot without its -1 sentinel,
-        # so the independence arm has to drop all three, not just `ar_ep_next`.
-        without_ep_next = [c for c in features if c not in data.EP_NEXT_COLUMNS]
-        if len(without_ep_next) != len(features) - len(data.EP_NEXT_COLUMNS):
-            raise RuntimeError("released feature manifest does not contain every ep_next column")
-        model_specs = (
-            ("dastan", features),
-            ("dastan_without_ep_next", without_ep_next),
-        )
+        full = a5.load()
         frames = []
-        print(f"Dastan {len(features)} features | seeds {seeds}\n")
+        print(f"Dastan A5, with and without ep_next | seeds {seeds}\n")
         for label, season, train_max_gw, test_gws, early_stop, _ in CLEAN_BLOCKS:
             source, train, valid = block_split(full, season, train_max_gw, early_stop)
             test = source[
@@ -600,30 +614,20 @@ def main() -> int:
                 f"test {len(test):,}",
                 flush=True,
             )
-            block_frame = None
-            for model_column, model_features in model_specs:
-                predictions = run_arm(
-                    train, valid, test, model_features, seeds, args.n_jobs, "nan"
-                )
-                candidate = _prediction_frame(
-                    test, predictions, label, model_column=model_column
-                )
-                if block_frame is None:
-                    block_frame = candidate
-                else:
-                    block_frame = block_frame.merge(
-                        candidate[KEYS + [model_column]],
-                        on=KEYS,
-                        validate="one_to_one",
-                    )
-                result = score(predictions, "pred", "all")
-                print(
-                    f"  {model_column:24} objective {result['obj']:.4f}  "
-                    f"spearman {result['spearman']:.4f}  MAE {result['mae']:.3f}",
-                    flush=True,
-                )
-            if block_frame is None:
-                raise RuntimeError(f"no predictions generated for {label}")
+            full_arm = _a5_player_gameweeks(train, valid, test, args.n_jobs)
+            with _without_ep_next():
+                no_ep_arm = _a5_player_gameweeks(train, valid, test, args.n_jobs)
+            block_frame = _prediction_frame(test, full_arm, label).merge(
+                _prediction_frame(test, no_ep_arm, label, "dastan_without_ep_next")[
+                    KEYS + ["dastan_without_ep_next"]
+                ],
+                on=KEYS,
+                validate="one_to_one",
+            )
+            for column in ("dastan", "dastan_without_ep_next"):
+                result = score(block_frame.rename(columns={column: "pred"}), "pred", "all")
+                print(f"  {column:24} objective {result['obj']:.4f}  "
+                      f"spearman {result['spearman']:.4f}  MAE {result['mae']:.3f}", flush=True)
             frames.append(block_frame)
             print(flush=True)
         prediction_frame = pd.concat(frames, ignore_index=True)

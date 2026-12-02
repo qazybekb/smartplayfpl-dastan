@@ -1,0 +1,43 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-02T07:50:37.329002+00:00",
+  "model_version": "dastan",
+  "public_version": "1.3.0",
+  "architecture": "a5",
+  "production_source": {
+    "repository": "qazybekb/smartplayfplv2",
+    "commit": "65abb278ef8b1ce88a0c3115b6f3efe7ce23c848",
+    "artifact_directory": "python/ml/model/artifacts/dastan_a5",
+    "equivalence": "every file in models/a5 is a byte-for-byte copy of the production artifacts directory at this commit"
+  },
+  "a5_manifest_sha256": "5503f01012def2e2f87cbb9a7d1827599158c6e5656ad7f1fc27161df408c34b",
+  "contract": {
+    "architecture": "a5",
+    "files": 113,
+    "model_files": 111,
+    "features": 403,
+    "lgb_features": 407,
+    "missing_policy": "nan",
+    "seeds": [
+      42,
+      7,
+      2026
+    ],
+    "weights": {
+      "TWR": 0.25,
+      "STACKR": 0.25,
+      "HURR": 0.25,
+      "A4R": 0.25
+    }
+  },
+  "retraining_files": {
+    "feature_cols.json": "e49f495cb8e1ed2309318bb33d0eb45d0c3d9edfeb22680159b212586f768773",
+    "core_feature_cols.json": "88764ffd5743b2e8d664841ee8a3279b2d0af2517eead4b2fc77877c6d734d2c",
+    "hyperparameters.json": "292acdc35444dedabe747d2e4ef6fdddbb8dc9c4b87ee6e17f268b3521556afc",
+    "tuned_params.json": "32e77af561caffa0673d7a043660a041d93024934352359929a4fc4f0969a4c1"
+  },
+  "mapping_release": {
+    "release_id": "mapping-2026-09-07-efcb8ffa3704",
+    "canonical_sha256": "efcb8ffa3704ce3f80ae66c6cf29ca13ddddd1ff91dbd0413af5ec3ffe783702"
+  }
+}

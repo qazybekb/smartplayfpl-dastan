@@ -1,12 +1,91 @@
 # Features
 
-392 columns: the 286 of the previous release plus the 106 A4 columns. Where they come
-from, the evidence for the A4 families, and — more usefully — the eleven candidate
-families that were tested and **rejected**, with numbers.
+Release 1.3.0 reads **403 inputs** per player-fixture: the 392 base features and 11 ownership and price features computed from three of them. The three
+LightGBM members also read four position flags (407 columns), and one of them, STACKR,
+two more (409): the out-of-fold chances of playing and of playing 60 minutes. This file
+says where each input comes from, then keeps the history of the 392 base features and,
+more usefully, the eleven candidate families that were tested, with numbers: nine were
+left out of the model, and two are in it.
+
+| member | columns | what |
+|---|---:|---|
+| A4R (XGBoost, one model set per position) | 403 | 392 base + 11 ownership and price |
+| TWR, HURR (LightGBM) | 407 | 403 + 4 position flags |
+| STACKR (LightGBM) | 409 | 407 + chance of playing + chance of playing 60 minutes (out-of-fold) |
+
+`models/a5/config.json` fixes the lists and their order, and order matters. Missing
+values stay NaN in every column.
+
+## How 1.3.0 uses the 392 base features
+
+All four members read all of them: the frame (`data/features.parquet` plus the two
+pre-deadline tables, 420 columns after `dastan.data.load()`, of which the models read
+392) with its repairs ([DATA.md](DATA.md)). Everything below the next two sections says
+where those 392 come from and which candidate families were tested and left out. The
+measurements in it were made on earlier XGBoost models, during feature screening; they
+are the reason a feature is in or out, not accuracy figures for the final model.
+
+## The 11 ownership and price features
+
+Three of the base columns are raw FPL fields: `selected` (how many managers own the
+player), `value` (price) and `transfers_balance` (transfers in minus transfers out for
+the gameweek). They were already inputs, as raw numbers. The trouble with raw
+ownership is that it does not keep its scale: the number of FPL managers changes from
+season to season (4.8 million at 2020-21 GW1, 13.1 million at the 2025-26 peak), so
+`selected = 2,000,000` means a different thing in different years. The 11 features
+re-express the same three fields on scales that do not drift. All are computed by
+`dastan.a5.add_features` and are known before the gameweek deadline.
+
+`managers` below is the number of managers: for each gameweek, the sum of `selected`
+over players divided by 15 (each squad holds 15 players), then the running maximum
+over the season so far, because a blank gameweek lists fewer players and would make
+the sum dip.
+
+| feature | definition |
+|---|---|
+| `i1_own` | `selected` / `managers`: the share of managers who own the player |
+| `i1_logown` | log of `i1_own`, with `i1_own` floored at 0.00001 |
+| `i1_tb` | `transfers_balance` / `managers` |
+| `i1_tb_rel` | `transfers_balance` / (`selected` + 0.002 × `managers`): transfers relative to the player's own ownership |
+| `i1_own_rk` | percentile rank of `selected` within the season, gameweek and position |
+| `i1_tb_rk` | percentile rank of `transfers_balance`, same grouping |
+| `i1_val_rk` | percentile rank of `value`, same grouping |
+| `i1_val_z` | (`value` − the group mean) / the group standard deviation, same grouping |
+| `i1_own_team` | `selected` / the sum of `selected` over the player's side in that fixture |
+| `i1_val_team_rk` | percentile rank of `value` within the player's side in that fixture |
+| `i1_val_chg` | `value` minus the player's first `value` of the season |
+
+"Within the season, gameweek and position" means each gameweek is ranked against that
+gameweek's own pool, so a rank never compares one season's crowd with another's. The
+player's side is the team he plays for in that fixture. Because `managers`, the ranks
+and the first price all use rows around the target row, **compute these on the whole
+frame before filtering it** (`dastan.a5.load()` does): a frame holding one gameweek
+gives them different values from the ones the models learned on.
+
+In the research that chose this model, the gain came from two data changes, not from a
+different model type: these ownership and price features, and refitting on the
+early-stopping rows ([METHODOLOGY.md](METHODOLOGY.md) §10). Removing price and ownership
+raised the validation error by 0.0073; it was one of the sets the reduction study could
+not remove (availability cost 0.0155).
+
+**Live caution.** The frame holds exact ownership counts. FPL's public bootstrap
+endpoint publishes ownership only as a percentage to one decimal place, so a frame
+built from it holds ownership quantised to 0.1% of managers. In a check against the
+exact counts, the ranks of `i1_own` agreed at Spearman 0.987, but the values differ
+most for lightly owned players, and `i1_logown` differed by as much as 3.9 in log
+terms. `transfers_balance` taken hours before the deadline is also a partial count of
+the gameweek's transfers (Spearman 0.990 against the full count). Anyone scoring live
+with the released weights should expect that gap.
+
+## Position flags
+
+`pos_GKP`, `pos_DEF`, `pos_MID`, `pos_FWD`: one if the player holds that position, zero
+otherwise (`dastan.model.POSITIONS` order). Only the LightGBM members read them. A4R
+trains a separate set of models for each position and needs no flag.
 
 ---
 
-## The shipped set
+## The 392 base features
 
 | block | count | origin |
 |---|---|---|
@@ -15,20 +94,22 @@ families that were tested and **rejected**, with numbers.
 | Opponent rolling | 60 | OpenFPL, extended (they ship 10 stats; 2 added) |
 | Availability | 9 | Dastan — `p_any` / `p60` / `e_minutes` over 3, 5, 10 |
 | Flat context | 6 | Dastan — price, ownership, transfer balance, venue, ranks |
-| Defensive-contribution families | 20 | Dastan — measured, see below |
+| Defensive-contribution families | 27 | Dastan — `ar_defensive_contribution_*`, `ar_cbit_*`, `ar_recoveries_*`, `ar_tackles_*`, `ar_dc_*`, `ar_opp_dc_allowed_*`, `ar_opp_tackles_allowed_5` |
+| Start rate | 3 | Dastan — `ar_starts_3/5/10` |
+| Rest and congestion | 2 | Dastan — `ar_rest_days`, `ar_team_matches_14d` (the `F4_congestion` family, see below) |
 | Pre-deadline `ep_next` | 1 | FPL's own projection, provenance-checked |
 | Pre-deadline availability signals | 3 | FPL bootstrap — status, chance of playing, news |
-| **Previous release** | **286** | |
-| A4: team ratings and match probabilities | 20 | Dastan — `rt_*`, `rt_fx_*` |
-| A4: Understat coverage flags | 2 | Dastan — `us_hist_complete_5`, `us_player_missing_5` |
-| A4: per-90 rates and shrunk shares (Understat) | 22 | Dastan — `p90_*`, `shr_*` |
-| A4: FPL xG/xA windows, per-90, shares | 28 | Dastan — `fx_*`, `fx_p90_*`, `fx_shr_*` |
-| A4: team and opponent FPL-xG windows | 20 | Dastan — `fxt_*`, `fxo_*` |
-| A4: structural expected points | 10 | Dastan — `st_*`, `st_fx_*` |
-| A4: snapshot flags and sentinel-free columns | 4 | Dastan — `snap_*`, `ep_next_clean`, `sig_chance_playing_clean` |
+| **Subtotal** | **286** | |
+| team ratings and match probabilities | 20 | Dastan — `rt_*`, `rt_fx_*` |
+| Understat coverage flags | 2 | Dastan — `us_hist_complete_5`, `us_player_missing_5` |
+| per-90 rates and shrunk shares (Understat) | 22 | Dastan — `p90_*`, `shr_*` |
+| FPL xG/xA windows, per-90, shares | 28 | Dastan — `fx_*`, `fx_p90_*`, `fx_shr_*` |
+| team and opponent FPL-xG windows | 20 | Dastan — `fxt_*`, `fxo_*` |
+| structural expected points | 10 | Dastan — `st_*`, `st_fx_*` |
+| snapshot flags and sentinel-free columns | 4 | Dastan — `snap_*`, `ep_next_clean`, `sig_chance_playing_clean` |
 | **Total** | **392** | |
 
-The repairs that change the 286 old columns in place are in [DATA.md](DATA.md).
+The repairs that changed the first 286 columns in place are in [DATA.md](DATA.md).
 
 Rolling windows are `[1, 3, 5, 10, 38]` — last match, short form, medium form, long
 form, and a full-season prior. Every rolling column is shifted so a fixture can never
@@ -47,7 +128,8 @@ blind to them.
 
 Three columns from the FPL bootstrap: `status` (mapped to an ordinal risk),
 `chance_of_playing_next_round`, and whether news text is attached. Worth **+0.0064**
-pooled across three independent windows — the largest feature gain in the project.
+pooled across three independent windows (the defensive-workload family above measured
+larger, at +0.0171).
 
 The gain sits almost entirely in the `all` cohort and is ~0 on `starters`. That is
 exactly what the mechanism predicts: a flag tells you **whether** a player features,
@@ -56,16 +138,17 @@ should is more believable than one that merely scores well.
 
 **These are only usable because of when they were captured.** A snapshot is accepted
 only if it names the gameweek as `is_next`, agrees on its deadline, **and predates it**.
-Median capture is 4.3 hours before the deadline; zero rows come from after it. Without
-that check these columns are the answer key, not a feature — see [DATA.md](DATA.md).
+Median capture is about 4.4 hours before the deadline (4.35 for these three columns);
+zero rows come from after it. Without that check these columns are the answer key, not a
+feature — see [DATA.md](DATA.md).
 
-Missing values are **−1, never 0**. 57,393 rows carry a genuine `ep_next` of exactly
-zero; collapsing "no snapshot" into "FPL expects nothing" teaches the model that two
+Missing values are **−1, never 0**. 57,393 of the 170,308 frame rows carry a genuine
+`ep_next` of exactly zero (a snapshot exists and its value is 0.0); collapsing "no snapshot" into "FPL expects nothing" teaches the model that two
 very different events are the same.
 
 ---
 
-## A4: what the 106 new columns are
+## What the 106 added columns are
 
 All arithmetic is in `dastan/rebuild/v14_features.py`, evaluated as of each gameweek's
 deadline from strictly earlier matches. The only fitted constants (position priors and
@@ -96,85 +179,17 @@ probability and expected minutes.
 (from 2022-23 GW16; the archive stores 0.0 for everyone before that, which is treated as
 missing). Rolling windows for the player, his team and the opponent.
 
-## A4: the evidence, with its limits
-
-These numbers come from **unofficial** experiments — five seeds (42, 7, 2026, 11, 314),
-trained on a GPU, in the research workspace — not from this repository's three-seed CPU
-protocol. GPU and CPU trees differ slightly, so the arms are comparable with each other
-and not with the numbers in ACCURACY.md. They are
-reported because they decided what shipped, and they are not a substitute for
-[ACCURACY.md](ACCURACY.md). Squad points are FPL free-hit squads under FPLBench rules
-(best 15 by prediction, autosubs, captain); NDCG@15 and squad points are the decision
-metrics, the old objective only a guardrail.
-
-The arms were built to separate the data repairs from the new features:
-
-| arm | features | missing values | data |
-|---|---|---|---|
-| P0 | previous release's 286 | zero-filled | the previous (unrepaired) frame |
-| A0 / A1 | the same 286 | zero-filled | repaired (identical here: every arm uses the same five seeds) |
-| A2 | 286 + the four snapshot flags | kept as NaN | repaired |
-| A3 | A2 + team ratings and coverage flags | NaN | repaired |
-| A4 | all 392 | NaN | repaired |
-
-Paired difference against P0 over all 47 test gameweeks (2024-25 GW15-38, 2025-26
-GW23-38, 2026-27 GW5-11), with 95% gameweek-bootstrap intervals:
-
-| arm | NDCG@15 | squad points / GW | starters Spearman |
-|---|---:|---:|---:|
-| A0 (repairs only) | +0.0018 [-0.0062, +0.0111] | -0.28 [-2.21, +1.57] | +0.0046 [+0.0009, +0.0088] |
-| A2 (+ flags, NaN) | +0.0041 [-0.0050, +0.0148] | -0.47 [-2.81, +1.89] | +0.0050 [+0.0009, +0.0096] |
-| A3 (+ ratings) | +0.0076 [-0.0050, +0.0210] | +0.81 [-2.21, +3.79] | +0.0114 [+0.0045, +0.0186] |
-| **A4 (all)** | **+0.0128 [-0.0012, +0.0281]** | **+0.85 [-1.96, +3.64]** | **+0.0127 [+0.0051, +0.0205]** |
-
-**The data repairs alone gave no squad gain; the families together did** — and only in
-the sense the intervals allow. Squad points are flat to slightly negative for A0 (the
-repairs) and A2 (flags and NaN) and positive for A3 and A4, but every all-gameweek
-squad-points interval includes zero. The one block where A4's squad-points interval excludes zero is 2026-27 GW5-11
-(+8.14, [+0.14, +15.43]), and **that block is not a clean holdout** (below). On the clean
-2024-25 blocks A4 moves squad points by +0.04 and NDCG@15 by +0.0098 [-0.0024, +0.0237];
-what is clearly positive there is starters' Spearman (+0.0123 [+0.0055, +0.0191]).
-
-**Leave one family out of A4** (negative = removing the family hurts, so the family
-helps). All 47 gameweeks:
-
-| family removed | NDCG@15 | squad points / GW |
-|---|---:|---:|
-| Understat rates, shares and structural points | -0.0086 [-0.0178, +0.0008] | -0.55 [-2.57, +1.38] |
-| team ratings and coverage flags | -0.0068 [-0.0138, +0.0009] | -0.15 [-2.13, +1.83] |
-| FPL-xG player windows, rates, shares | -0.0032 [-0.0091, +0.0026] | -2.23 [-4.64, +0.02] |
-| FPL-xG structural points | -0.0026 [-0.0106, +0.0051] | -1.15 [-3.51, +0.98] |
-| FPL-xG team and opponent windows | -0.0021 [-0.0098, +0.0050] | -0.55 [-2.66, +1.45] |
-
-Every family's point estimate says "removing it hurts", on both metrics, which is the
-reason all five shipped; on these two metrics no individual family's interval excludes
-zero over all 47 gameweeks, so none of them is individually proven.
-
-### How selected this evidence is
-
-- **2026-27 GW5-11 was inspected repeatedly while A4 was being chosen.** It is where the
-  live model's gap first appeared and the place every candidate was looked at. It is not
-  a holdout and no number from it is a clean estimate of future accuracy.
-- **The 2024-25 blocks are cleaner but not untouched.** A pooled summary of them was
-  viewed during selection. Nothing was tuned on them — no feature, hyperparameter, prior
-  or threshold was chosen to move their numbers — but "never looked at" would be false.
-- **2025-26 GW23-38 are discovery blocks**, screened on repeatedly (METHODOLOGY §5). On
-  them A4 is slightly *below* P0 on squad points and NDCG@15 (-1.12 and -0.0078, both
-  intervals include zero).
-- The NaN policy and the new features were introduced together in the arms above; A2
-  (flags and NaN, no new rating or rate columns) is the only arm that separates the
-  policy from the families, and it is within noise of A0.
-
----
-
 ## Rejected — measured, with numbers
 
-Everything here was implemented, screened at three seeds against the 0.0061 noise
-floor, and **did not survive**. Published because knowing what has already failed is
-more valuable than another list of what worked, and because several of these sound
-obviously good.
+Every family here was implemented and measured. The first table was screened at three
+seeds against the 0.0061 noise floor; the second was measured under an earlier protocol
+(see below). Nine of the eleven families are not in the model. Two are, and the tables
+say why: `dc_threshold` (the six `ar_dc_hit_rate_*` and `ar_dc_near_rate_*` columns) is
+retained, and `congestion` ships as `F4_congestion`. Published because knowing what has
+already failed is more valuable than another list of what worked, and because several of
+these sound obviously good.
 
-### Tested against the final model
+### Tested against the model at the time
 
 | family | columns | all | verdict |
 |---|---|---|---|
@@ -183,7 +198,7 @@ obviously good.
 | **crowd** — behind-closed-doors and limited-capacity regime | 2 | −0.0018 | rejected |
 | **travel** — away-team travel distance in km | 1 | −0.0041 | rejected |
 | **kickoff** — hour, day of week, lunchtime/evening flags | 5 | −0.0057 | rejected, actively harmful |
-| **rest_diff** — rest days, opponent rest days, differential | 3 | −0.0064 | rejected, worst of the eight |
+| **rest_diff** — rest days, opponent rest days, differential | 3 | −0.0064 | rejected, worst of the six |
 
 **`set_pieces` is the instructive one.** Declared taker order sounds strictly better
 than penalty share inferred from history — it is known before the player has taken
@@ -208,8 +223,8 @@ rather than *disproven*. Re-testing them properly is a genuinely open contributi
 | `history_depth` — deeper rolling windows | −0.0117 | not re-run |
 | `opp_position_concession` — goals conceded to each position | −0.0058 | not re-run |
 | `pen_share` — penalty share inferred from history | −0.0033 | superseded by `set_pieces` (+0.0003) |
-| `dc_threshold` — defensive-contribution hit/near rates | −0.0017 | retained in the model |
-| `congestion` — rest days, matches in 14 days | −0.0024 | **see below** |
+| `dc_threshold` — defensive-contribution hit/near rates | −0.0017 | **in the model** (6 columns, not shown to help) |
+| `congestion` — rest days, matches in 14 days | −0.0024 | **in the model**, see below |
 
 ### The family that is in the model on no evidence
 

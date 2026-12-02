@@ -105,7 +105,8 @@ class OpenFplProtocolTests(unittest.TestCase):
         report = json.loads((ROOT / "docs" / "openfpl_benchmark.json").read_text())
 
         self.assertEqual(report["schema_version"], 2)
-        self.assertEqual(report["model"]["features"], 392)
+        self.assertEqual(report["model"]["architecture"], "a5")
+        self.assertEqual(report["model"]["features"], 403)
         self.assertEqual(report["model"]["missing_policy"], "nan")
         self.assertEqual(report["model"]["seeds"], [42, 7, 2026])
         self.assertEqual(report["regime"]["fixture_rows"], 18_173)
@@ -127,69 +128,127 @@ class OpenFplProtocolTests(unittest.TestCase):
         )
         self.assertEqual(
             provenance["model_artifact_manifest_sha256"],
-            sha256(ROOT / "models" / "artifact_manifest.json"),
+            sha256(ROOT / "models" / "a5" / "manifest.json"),
+        )
+        self.assertEqual(
+            provenance["predictions"]["sha256"],
+            sha256(ROOT / provenance["predictions"]["path"]),
         )
         for source in provenance["code"].values():
             self.assertEqual(source["sha256"], sha256(ROOT / source["path"]))
+        self.assertTrue(any("confirmation season" in line for line in report["limitations"]))
 
 
 class WalkForwardReportTests(unittest.TestCase):
-    def test_published_clean_report_uses_the_current_feature_contract(self) -> None:
+    def test_published_report_uses_the_release_contract_and_says_what_each_block_is(self) -> None:
         report = json.loads((ROOT / "docs" / "evaluation.json").read_text())
 
         self.assertEqual(report["schema_version"], 2)
-        self.assertEqual(report["benchmark_id"], "dastan-clean-walk-forward-a4")
-        self.assertEqual(report["model"], {
-            "features": 392,
-            "seeds": [42, 7, 2026],
-            "missing_policy": "nan",
-            "headline_arm": "a4",
-        })
-        self.assertEqual(report["protocol"]["scope"], "clean")
-        self.assertEqual(len(report["blocks"]), 3)
-        self.assertTrue(all(block["tag"] == "clean" for block in report["blocks"].values()))
+        self.assertEqual(report["benchmark_id"], "dastan-walk-forward-a5")
+        self.assertEqual(report["model"]["features"], 403)
+        self.assertEqual(report["model"]["seeds"], [42, 7, 2026])
+        self.assertEqual(report["model"]["missing_policy"], "nan")
+        self.assertEqual(report["model"]["headline_arm"], "a5")
+        self.assertEqual(set(report["model"]["members"]), {"TWR", "STACKR", "HURR", "A4R"})
 
-        blocks = list(report["blocks"].values())
-        for block in blocks:
-            self.assertEqual(
-                set(block["arms"]), {"a4", "a4 - availability", "v13 recipe", "v12"}
-            )
-        self.assertEqual(sum(block["test_rows"] for block in blocks), 17_986)
-        self.assertEqual(sum(block["player_gameweeks"] for block in blocks), 17_622)
+        tags = {label: block["tag"] for label, block in report["blocks"].items()}
+        self.assertEqual(tags, {
+            "2024-25 GW15-22": "development", "2024-25 GW23-30": "development",
+            "2024-25 GW31-38": "development", "2025-26 GW23-30": "confirmation",
+            "2025-26 GW31-38": "confirmation", "2026-27 GW8-11": "recheck",
+        })
+        self.assertEqual(set(report["tags"]), {"development", "confirmation", "recheck"})
+        self.assertIn("not a sealed test", report["tags"]["development"])
+
+        development = [block for block in report["blocks"].values() if block["tag"] == "development"]
+        for block in development:
+            self.assertEqual(set(block["arms"]), {"a5", "v12"})
+        self.assertEqual(sum(block["test_rows"] for block in development), 17_986)
+        self.assertEqual(sum(block["player_gameweeks"] for block in development), 17_622)
         self.assertEqual(
-            sum(block["paired_baselines"]["FPL ep_next"]["rows"] for block in blocks),
-            17_307,
-        )
-        self.assertTrue(
-            all(
-                block["paired_baselines"]["rolling-5 points"]["baseline"]["all"]["gameweeks"]
-                == 8
-                for block in blocks
-            )
-        )
+            sum(block["paired_baselines"]["FPL ep_next"]["rows"] for block in development), 17_307)
+        self.assertTrue(all(
+            block["paired_baselines"]["rolling-5 points"]["baseline"]["all"]["gameweeks"] == 8
+            for block in development))
+        self.assertEqual(set(report["previous_release"]["blocks"]),
+                         {"2024-25 GW15-22", "2024-25 GW23-30", "2024-25 GW31-38"})
 
         provenance = report["provenance"]
-        self.assertEqual(
-            provenance["data_release_manifest_sha256"],
-            sha256(ROOT / "data" / "release_manifest.json"),
-        )
-        self.assertEqual(
-            provenance["model_artifact_manifest_sha256"],
-            sha256(ROOT / "models" / "artifact_manifest.json"),
-        )
-        for source in provenance["code"].values():
+        for source in [provenance["predictions"], provenance["carried"], *provenance["code"].values()]:
             self.assertEqual(source["sha256"], sha256(ROOT / source["path"]))
 
     def test_human_readable_accuracy_numbers_match_the_reports(self) -> None:
         accuracy = (ROOT / "docs" / "ACCURACY.md").read_text()
         readme = (ROOT / "README.md").read_text()
+        baselines = json.loads((ROOT / "docs" / "baseline_benchmark.json").read_text())
+        openfpl = json.loads((ROOT / "docs" / "openfpl_benchmark.json").read_text())
+        evaluation = json.loads((ROOT / "docs" / "evaluation.json").read_text())
 
-        for expected in ("0.6117", "0.6124", "0.5321", "0.5560", "0.5044"):
-            self.assertIn(expected, accuracy)
-            self.assertIn(expected, readme)
-        for stale in ("0.6072", "0.5602", "0.0558"):
-            self.assertNotIn(stale, accuracy)
-            self.assertNotIn(stale, readme)
+        def f4(value: float) -> str:
+            return f"{value:.4f}"
+
+        def f3(value: float) -> str:
+            return f"{value:.3f}"
+
+        headline = baselines["headline"]
+        ep_all = baselines["comparisons"]["FPL ep_next"]["results"]["all"]
+        ep_starters = baselines["comparisons"]["FPL ep_next"]["results"]["starters"]
+        check = baselines["ep_next_feature_check"]["without_ep_next_vs_fpl"]["results"]["all"]
+        primary = openfpl["primary"]["results"]
+        bands = openfpl["return_bands"]["overall"]
+        expected = {
+            # development headline, 2024-25 GW15-38
+            f4(headline["all"]["obj"]): "development headline, all players",
+            f4(headline["starters"]["obj"]): "development headline, starters",
+            f3(headline["all"]["mae"]): "development headline MAE",
+            # paired comparison with FPL ep_next
+            f4(ep_all["dastan"]["obj"]): "paired ep_next, Dastan",
+            f4(ep_all["baseline"]["obj"]): "paired ep_next, FPL",
+            f4(ep_all["advantage"]["objective"]): "paired ep_next advantage",
+            f4(ep_starters["dastan"]["obj"]): "paired ep_next starters, Dastan",
+            f4(ep_starters["baseline"]["obj"]): "paired ep_next starters, FPL",
+            # the retrain without ep_next
+            f4(check["dastan_without_ep_next"]["obj"]): "no-ep_next arm",
+            # OpenFPL regime
+            f4(primary["dastan"]["all"]["obj"]): "OpenFPL regime, Dastan",
+            f4(primary["openfpl"]["all"]["obj"]): "OpenFPL regime, OpenFPL",
+            f4(primary["dastan"]["starters"]["obj"]): "OpenFPL regime starters, Dastan",
+            f4(primary["openfpl"]["starters"]["obj"]): "OpenFPL regime starters, OpenFPL",
+            f3(primary["dastan"]["all"]["mae"]): "OpenFPL regime MAE, Dastan",
+            f3(primary["openfpl"]["all"]["mae"]): "OpenFPL regime MAE, OpenFPL",
+            f3(bands["haulers"]["results"]["dastan"]["rmse"]): "haulers RMSE, Dastan",
+            f3(bands["haulers"]["results"]["openfpl"]["rmse"]): "haulers RMSE, OpenFPL",
+            # minutes
+            f4(baselines["minutes_gate"]["auc"]): "60-minute AUC",
+            f4(baselines["minutes_gate"]["brier"]): "60-minute Brier",
+        }
+        for block, report in evaluation["blocks"].items():
+            expected[f4(report["arms"]["a5"]["all"]["obj"])] = f"{block}, all players"
+        for number, what in expected.items():
+            self.assertIn(number, accuracy, f"{what} ({number}) missing from docs/ACCURACY.md")
+        for number, what in list(expected.items())[:19]:
+            self.assertIn(number, readme, f"{what} ({number}) missing from README.md")
+
+        # the starters difference against OpenFPL must stay described as too small to call
+        # for as long as its paired interval includes zero
+        starters = openfpl["primary"]["paired_gameweek_bootstrap"]["starters"]["obj"]
+        self.assertLess(starters["lower"], 0.0)
+        self.assertGreater(starters["upper"], 0.0)
+        self.assertIn("too small to call", accuracy)
+        self.assertIn("too small to call", readme)
+
+        # numbers from an earlier model that must not reappear as current, after checking
+        # that none of them is a legitimate number in the current reports
+        stale = ("0.6117", "0.6124", "0.5560", "0.5641", "0.6072", "0.5602", "0.0558", "0.0803", "0.0516")
+        reports = "".join(
+            path.read_text()
+            for path in (ROOT / "docs" / "evaluation.json", ROOT / "docs" / "baseline_benchmark.json",
+                         ROOT / "docs" / "openfpl_benchmark.json", ROOT / "docs" / "BASELINES.md")
+        )
+        for number in stale:
+            self.assertNotIn(number, reports, f"{number} is a current report number; drop it from the stale list")
+            self.assertNotIn(number, accuracy)
+            self.assertNotIn(number, readme)
 
 
 class RetainedBaselineReportTests(unittest.TestCase):

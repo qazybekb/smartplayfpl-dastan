@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Head-to-head benchmark against OpenFPL and public-data baselines.
 
-    python -m dastan.benchmark_openfpl --seeds 3 --n-jobs 8
+    python -m dastan.benchmark_openfpl --n-jobs 8          retrain A5 under the regime (10-15 minutes)
+    python -m dastan.benchmark_openfpl --from-predictions  rebuild from retained predictions
+    python -m dastan.benchmark_openfpl --check             verify docs/openfpl_benchmark.json
 
 OpenFPL (Groos, arXiv:2508.09992, https://github.com/daniegr/OpenFPL) is the
 work Dastan's feature engineering is built on, and the fairest external reference
@@ -11,10 +13,14 @@ point for it. Its stored predictions cover 2025-26 GW1-24 under this regime:
     early stop   2024-25
     test         2025-26 GW1-24        18,173 player-fixtures
 
-Dastan (the A4 recipe: 392 features, missing values kept as NaN) is retrained here under
-exactly that regime. The released weights trained through 2026-27 GW3 and therefore
-cannot be scored on this window without leakage.
-OpenFPL and every Dastan seed are joined on the same fixture keys before scoring.
+Dastan (A5: four models, 403 inputs, missing values kept as NaN, each member the mean of
+three seeds) is retrained here under exactly that regime; its test predictions are kept in
+docs/openfpl_window_predictions.parquet. The released weights trained through 2026-27 GW11
+and therefore cannot be scored on this window without leakage. 2025-26 was A5's
+confirmation season: held out until its design was frozen, scored once, and looked at
+again afterwards, so this is not a sealed test of A5.
+
+OpenFPL and Dastan are joined on the same fixture keys before scoring.
 
 The report also includes three checks a headline score should not hide:
 
@@ -38,17 +44,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import data
+from . import a5
 from .metrics import score, score_by_gameweek
-from .model import DEFAULT_MISSING_POLICY, POSITIONS, design_matrix, fit_position, predict
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "data" / "openfpl_predictions.csv"
 BRIDGE = ROOT / "data" / "openfpl_row_keys.csv"
 DATA_MANIFEST = ROOT / "data" / "release_manifest.json"
-MODEL_MANIFEST = ROOT / "models" / "artifact_manifest.json"
+MODEL_MANIFEST = ROOT / "models" / "a5" / "manifest.json"
+PREDICTIONS = ROOT / "docs" / "openfpl_window_predictions.parquet"
+REPORT = ROOT / "docs" / "openfpl_benchmark.json"
 EVIDENCE_CODE = {
     "benchmark_openfpl": Path(__file__).resolve(),
+    "a5": ROOT / "dastan" / "a5.py",
     "metrics": ROOT / "dastan" / "metrics.py",
     "model": ROOT / "dastan" / "model.py",
     "data": ROOT / "dastan" / "data.py",
@@ -202,86 +210,59 @@ def _paired_bootstrap(
     return report
 
 
-def _train_dastan(
-    train: pd.DataFrame,
-    valid: pd.DataFrame,
-    test: pd.DataFrame,
-    features: list[str],
-    seeds: tuple[int, ...],
-    n_jobs: int,
-) -> pd.DataFrame:
-    seed_predictions = []
-    base = None
-    for seed in seeds:
-        frames = []
-        print(f"seed {seed}", flush=True)
-        for position in POSITIONS:
-            subset = test[test["position"].eq(position)]
-            if subset.empty:
-                continue
-            print(f"  fitting {position}...", flush=True)
-            models, calibration, weights = fit_position(
-                train, valid, features, position, n_jobs, seed, DEFAULT_MISSING_POLICY
-            )
-            frames.append(
-                pd.DataFrame(
-                    {
-                        "season": subset["season"].to_numpy(),
-                        "gameweek": subset["gameweek"].to_numpy(),
-                        "fixture": subset["fixture"].to_numpy(),
-                        "fpl_code": subset["fpl_code"].to_numpy(),
-                        "position": subset["position"].to_numpy(),
-                        "dastan": predict(
-                            models,
-                            calibration,
-                            weights,
-                            design_matrix(subset, features, DEFAULT_MISSING_POLICY),
-                        ),
-                        "actual": subset["target_points"].to_numpy(),
-                        "minutes": subset["minutes"].fillna(0).to_numpy(),
-                        "ep_next": subset["ep_next"].to_numpy(),
-                        "last_five": subset["player_fpl_points_5"].to_numpy(),
-                        "price": subset["value"].to_numpy(),
-                    }
-                )
-            )
-        current = pd.concat(frames, ignore_index=True).sort_values(KEYS).reset_index(drop=True)
-        if base is None:
-            base = current.drop(columns="dastan")
-        elif not current[KEYS].equals(base[KEYS]):
-            raise RuntimeError(f"Dastan row keys changed at seed {seed}")
-        seed_predictions.append(current["dastan"].to_numpy())
-    if base is None:
-        raise RuntimeError("Dastan produced no benchmark predictions")
-    base["dastan"] = np.mean(seed_predictions, axis=0)
-    return base
+def _train_a5(train: pd.DataFrame, valid: pd.DataFrame, test: pd.DataFrame,
+              n_jobs: int) -> pd.DataFrame:
+    """A5 fitted on the regime's training and early-stopping seasons; its test predictions."""
+    model = a5.train(train, valid, n_jobs, log=lambda line: print(f"  {line}", flush=True))
+    pred = a5.predict(model, test)
+    return pd.DataFrame({
+        "season": test["season"].to_numpy(),
+        "gameweek": test["gameweek"].to_numpy(),
+        "fixture": test["fixture"].to_numpy(),
+        "fpl_code": test["fpl_code"].to_numpy(),
+        "position": test["position"].to_numpy(),
+        "dastan": pred["A5"].to_numpy(),
+        "actual": test["target_points"].to_numpy(),
+        "minutes": test["minutes"].fillna(0).to_numpy(),
+        "ep_next": test["ep_next"].to_numpy(),
+        "last_five": test["player_fpl_points_5"].to_numpy(),
+        "price": test["value"].to_numpy(),
+    }).sort_values(KEYS).reset_index(drop=True)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--n-jobs", type=int, default=8)
-    parser.add_argument("--seeds", type=int, default=3, choices=range(1, len(SEEDS) + 1))
     parser.add_argument("--bootstrap-samples", type=int, default=10_000)
-    parser.add_argument(
-        "--out", type=Path, default=ROOT / "docs" / "openfpl_benchmark.json"
-    )
+    parser.add_argument("--from-predictions", nargs="?", const=PREDICTIONS, type=Path,
+                        help="rebuild the report from retained predictions without fitting")
+    parser.add_argument("--check", action="store_true",
+                        help="verify the committed report against the retained predictions")
+    parser.add_argument("--out", type=Path, default=REPORT)
     args = parser.parse_args()
-    seeds = SEEDS[: args.seeds]
+    seeds = SEEDS
+    generated_at = datetime.now(timezone.utc).isoformat()
 
-    frame = data.load()
-    features = data.shipped_features(frame)
-    train = frame[frame["season"].isin(TRAIN_SEASONS)]
-    valid = frame[frame["season"].eq(VALID_SEASON)]
-    test = frame[
-        frame["season"].eq(TEST_SEASON)
-        & frame["gameweek"].between(*TEST_GWS)
-    ]
-    print(
-        f"train {len(train):,} | early stop {len(valid):,} | "
-        f"test {len(test):,} | seeds {seeds}\n",
-        flush=True,
-    )
-    ours = _train_dastan(train, valid, test, features, seeds, args.n_jobs)
+    if args.check or args.from_predictions:
+        ours = pd.read_parquet(args.from_predictions or PREDICTIONS)
+        if args.check:
+            generated_at = json.loads(args.out.read_text(encoding="utf-8"))["generated_at"]
+    else:
+        frame = a5.load()
+        train = frame[frame["season"].isin(TRAIN_SEASONS)]
+        valid = frame[frame["season"].eq(VALID_SEASON)]
+        test = frame[
+            frame["season"].eq(TEST_SEASON)
+            & frame["gameweek"].between(*TEST_GWS)
+        ]
+        print(
+            f"train {len(train):,} | early stop {len(valid):,} | "
+            f"test {len(test):,} | seeds {seeds}\n",
+            flush=True,
+        )
+        _train_a5(train, valid, test, args.n_jobs).to_parquet(PREDICTIONS, index=False)
+        # Report from the file as stored, so --check rebuilds exactly this report.
+        ours = pd.read_parquet(PREDICTIONS)
 
     bridge = pd.read_csv(BRIDGE)
     stored = pd.read_csv(BENCH).rename(
@@ -377,14 +358,16 @@ def main() -> int:
 
     report = {
         "schema_version": 2,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at,
         "benchmark_id": "dastan-openfpl-2025-26-gw1-24",
         "model": {
             "name": "Dastan",
-            "features": int(len(features)),
-            "missing_policy": DEFAULT_MISSING_POLICY,
+            "architecture": "a5",
+            "features": len(a5.A4R_FEATURES),
+            "missing_policy": "nan",
             "seeds": list(seeds),
-            "prediction_aggregation": "arithmetic mean across seeds",
+            "prediction_aggregation": "each member is the mean of three seeds; A5 is the "
+                                      "equal-weight mean of the four members",
         },
         "regime": {
             "train": TRAIN_SEASONS,
@@ -405,6 +388,7 @@ def main() -> int:
                 "path": str(BRIDGE.relative_to(ROOT)),
                 "sha256": _sha256(BRIDGE),
             },
+            "predictions": {"path": str(PREDICTIONS.relative_to(ROOT)), "sha256": _sha256(PREDICTIONS)},
             "data_release_manifest_sha256": _sha256(DATA_MANIFEST),
             "model_artifact_manifest_sha256": _sha256(MODEL_MANIFEST),
             "ep_next_source": "data/pre_deadline_ep_next.parquet",
@@ -446,6 +430,8 @@ def main() -> int:
             "The bootstrap interval captures gameweek variation with fitted predictions held fixed; it is not a training-seed confidence interval.",
             "This is a one-gameweek forecast benchmark. Two- and three-gameweek horizons are not claimed.",
             "FPL Review is not included because synchronized proprietary predictions for these rows are unavailable.",
+            "2025-26 was A5's confirmation season: held out until A5's design was frozen, scored once, "
+            "and looked at again afterwards. It is not a sealed test of A5.",
         ],
     }
 
@@ -470,10 +456,14 @@ def main() -> int:
             f"objective {result['obj']:.4f}"
         )
 
+    text = json.dumps(report, indent=2, allow_nan=False) + "\n"
+    if args.check:
+        if args.out.read_text(encoding="utf-8") != text:
+            raise SystemExit(f"{args.out} does not match the retained predictions; rebuild it")
+        print(f"\nverified {args.out} against the retained predictions")
+        return 0
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-    )
+    args.out.write_text(text, encoding="utf-8")
     print(f"\nwrote {args.out}")
     return 0
 

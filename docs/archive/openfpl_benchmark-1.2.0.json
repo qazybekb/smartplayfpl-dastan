@@ -1,0 +1,854 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-11-28T18:14:44.764450+00:00",
+  "benchmark_id": "dastan-openfpl-2025-26-gw1-24",
+  "model": {
+    "name": "Dastan",
+    "features": 392,
+    "missing_policy": "nan",
+    "seeds": [
+      42,
+      7,
+      2026
+    ],
+    "prediction_aggregation": "arithmetic mean across seeds"
+  },
+  "regime": {
+    "train": [
+      "2020-21",
+      "2021-22",
+      "2022-23",
+      "2023-24"
+    ],
+    "early_stopping": "2024-25",
+    "test": "2025-26 GW1-24",
+    "fixture_rows": 18173,
+    "player_gameweeks": 18173,
+    "grain": "player-gameweek",
+    "join_keys": [
+      "season",
+      "gameweek",
+      "fixture",
+      "fpl_code"
+    ],
+    "comparison_rule": "all models are rescored on identical eligible rows"
+  },
+  "provenance": {
+    "openfpl_predictions": {
+      "path": "data/openfpl_predictions.csv",
+      "sha256": "8113cb86392d98000e84ae0b383c7871cf35bf74a08cd3042cb5c8d81eab3849"
+    },
+    "openfpl_row_keys": {
+      "path": "data/openfpl_row_keys.csv",
+      "sha256": "8d11c37a7f7134a93324fdac979d38c3136f8831d3f627dbed8a4eabc5b8b492"
+    },
+    "data_release_manifest_sha256": "71bcc57af84a568f62d124e6689d2579566effd76ff067ddc784ae7c65accf94",
+    "model_artifact_manifest_sha256": "a20515a9fcb1b993b373d7e74840c0cc11ac2b4fa265e0572eb53b1d20c74167",
+    "ep_next_source": "data/pre_deadline_ep_next.parquet",
+    "code": {
+      "benchmark_openfpl": {
+        "path": "dastan/benchmark_openfpl.py",
+        "sha256": "67baa427f646adca05c1a7c08df6b59b4c54e736870e4577aeb753fb8fe3ca5b"
+      },
+      "metrics": {
+        "path": "dastan/metrics.py",
+        "sha256": "9faa7532f7842028f9984ad755fcf94792491679bc7484b4cdefaee1b04e509c"
+      },
+      "model": {
+        "path": "dastan/model.py",
+        "sha256": "cb57112a6d4a0a51db2f41e6f3cc36aa7263f8458bb42a094f76bd5c46c727d8"
+      },
+      "data": {
+        "path": "dastan/data.py",
+        "sha256": "35d1a4f2d21930f7c109a78ee6333eeadd465c3243beaf1f03b6c925174d810c"
+      }
+    }
+  },
+  "primary": {
+    "models": [
+      "dastan",
+      "openfpl"
+    ],
+    "results": {
+      "dastan": {
+        "all": {
+          "obj": 0.556,
+          "spearman": 0.7533,
+          "ndcg@10": 0.3586,
+          "mae": 0.9598,
+          "rmse": 1.9288,
+          "top10_overlap": 0.1167,
+          "captain_in_top10": 0.125,
+          "mean_pred": 1.1045,
+          "mean_actual": 1.2053,
+          "gameweeks": 24,
+          "rows": 18173
+        },
+        "starters": {
+          "obj": 0.2643,
+          "spearman": 0.1392,
+          "ndcg@10": 0.3893,
+          "mae": 2.3389,
+          "rmse": 3.3911,
+          "top10_overlap": 0.125,
+          "captain_in_top10": 0.125,
+          "mean_pred": 2.6631,
+          "mean_actual": 3.84,
+          "gameweeks": 24,
+          "rows": 4938
+        }
+      },
+      "openfpl": {
+        "all": {
+          "obj": 0.5044,
+          "spearman": 0.6961,
+          "ndcg@10": 0.3128,
+          "mae": 1.1671,
+          "rmse": 2.0166,
+          "top10_overlap": 0.1083,
+          "captain_in_top10": 0.125,
+          "mean_pred": 1.3591,
+          "mean_actual": 1.2053,
+          "gameweeks": 24,
+          "rows": 18173
+        },
+        "starters": {
+          "obj": 0.2564,
+          "spearman": 0.1334,
+          "ndcg@10": 0.3794,
+          "mae": 2.3193,
+          "rmse": 3.3611,
+          "top10_overlap": 0.1333,
+          "captain_in_top10": 0.1667,
+          "mean_pred": 2.7746,
+          "mean_actual": 3.84,
+          "gameweeks": 24,
+          "rows": 4938
+        }
+      }
+    },
+    "delta_dastan_minus_openfpl": {
+      "all": {
+        "obj": 0.0516,
+        "spearman": 0.0572,
+        "ndcg@10": 0.0458,
+        "mae": -0.2073,
+        "rmse": -0.0878
+      },
+      "starters": {
+        "obj": 0.0079,
+        "spearman": 0.0058,
+        "ndcg@10": 0.0099,
+        "mae": 0.0196,
+        "rmse": 0.03
+      }
+    },
+    "paired_gameweek_bootstrap": {
+      "all": {
+        "confidence": 0.95,
+        "resampling_unit": "gameweek",
+        "samples": 10000,
+        "gameweeks": 24,
+        "scope": "week-to-week variation with fitted predictions held fixed",
+        "obj": {
+          "delta": 0.0515,
+          "lower": 0.0344,
+          "upper": 0.07
+        },
+        "spearman": {
+          "delta": 0.0573,
+          "lower": 0.0455,
+          "upper": 0.0727
+        },
+        "ndcg@10": {
+          "delta": 0.0458,
+          "lower": 0.0188,
+          "upper": 0.0737
+        },
+        "mae": {
+          "delta": -0.2073,
+          "lower": -0.2174,
+          "upper": -0.1972
+        },
+        "rmse": {
+          "delta": -0.0878,
+          "lower": -0.1064,
+          "upper": -0.0719
+        }
+      },
+      "starters": {
+        "confidence": 0.95,
+        "resampling_unit": "gameweek",
+        "samples": 10000,
+        "gameweeks": 24,
+        "scope": "week-to-week variation with fitted predictions held fixed",
+        "obj": {
+          "delta": 0.0078,
+          "lower": -0.0097,
+          "upper": 0.0257
+        },
+        "spearman": {
+          "delta": 0.0058,
+          "lower": -0.0128,
+          "upper": 0.0257
+        },
+        "ndcg@10": {
+          "delta": 0.0099,
+          "lower": -0.0162,
+          "upper": 0.037
+        },
+        "mae": {
+          "delta": 0.0196,
+          "lower": -0.0054,
+          "upper": 0.0399
+        },
+        "rmse": {
+          "delta": 0.03,
+          "lower": 0.0025,
+          "upper": 0.0513
+        }
+      }
+    }
+  },
+  "paired_baselines": {
+    "fpl_ep_next": {
+      "label": "FPL ep_next",
+      "kind": "point_forecast",
+      "note": "Official FPL projection captured before the deadline.",
+      "rows": 17888,
+      "coverage": 0.984317,
+      "gameweeks": 24,
+      "results": {
+        "dastan": {
+          "all": {
+            "obj": 0.5566,
+            "spearman": 0.7546,
+            "ndcg@10": 0.3586,
+            "mae": 0.9704,
+            "rmse": 1.9427,
+            "top10_overlap": 0.1167,
+            "captain_in_top10": 0.125,
+            "mean_pred": 1.1185,
+            "mean_actual": 1.222,
+            "gameweeks": 24,
+            "rows": 17888
+          },
+          "starters": {
+            "obj": 0.2644,
+            "spearman": 0.1395,
+            "ndcg@10": 0.3893,
+            "mae": 2.3392,
+            "rmse": 3.3925,
+            "top10_overlap": 0.125,
+            "captain_in_top10": 0.125,
+            "mean_pred": 2.6665,
+            "mean_actual": 3.8416,
+            "gameweeks": 24,
+            "rows": 4929
+          }
+        },
+        "openfpl": {
+          "all": {
+            "obj": 0.5048,
+            "spearman": 0.6969,
+            "ndcg@10": 0.3128,
+            "mae": 1.1805,
+            "rmse": 2.0311,
+            "top10_overlap": 0.1083,
+            "captain_in_top10": 0.125,
+            "mean_pred": 1.3766,
+            "mean_actual": 1.222,
+            "gameweeks": 24,
+            "rows": 17888
+          },
+          "starters": {
+            "obj": 0.2566,
+            "spearman": 0.1337,
+            "ndcg@10": 0.3794,
+            "mae": 2.3195,
+            "rmse": 3.3624,
+            "top10_overlap": 0.1333,
+            "captain_in_top10": 0.1667,
+            "mean_pred": 2.7782,
+            "mean_actual": 3.8416,
+            "gameweeks": 24,
+            "rows": 4929
+          }
+        },
+        "ep_next": {
+          "all": {
+            "obj": 0.4946,
+            "spearman": 0.6943,
+            "ndcg@10": 0.2949,
+            "mae": 1.1176,
+            "rmse": 2.1661,
+            "top10_overlap": 0.0917,
+            "captain_in_top10": 0.2083,
+            "mean_pred": 1.1906,
+            "mean_actual": 1.222,
+            "gameweeks": 24,
+            "rows": 17888
+          },
+          "starters": {
+            "obj": 0.2123,
+            "spearman": 0.0768,
+            "ndcg@10": 0.3479,
+            "mae": 2.6772,
+            "rmse": 3.6872,
+            "top10_overlap": 0.1125,
+            "captain_in_top10": 0.2083,
+            "mean_pred": 3.0051,
+            "mean_actual": 3.8416,
+            "gameweeks": 24,
+            "rows": 4929
+          }
+        }
+      }
+    },
+    "last_five": {
+      "label": "Last-five mean points",
+      "kind": "point_forecast",
+      "note": "Mean FPL points over the previous five matches; OpenFPL's naive baseline.",
+      "rows": 17927,
+      "coverage": 0.986463,
+      "gameweeks": 24,
+      "results": {
+        "dastan": {
+          "all": {
+            "obj": 0.5569,
+            "spearman": 0.7539,
+            "ndcg@10": 0.36,
+            "mae": 0.9624,
+            "rmse": 1.9302,
+            "top10_overlap": 0.1167,
+            "captain_in_top10": 0.125,
+            "mean_pred": 1.112,
+            "mean_actual": 1.2115,
+            "gameweeks": 24,
+            "rows": 17927
+          },
+          "starters": {
+            "obj": 0.2651,
+            "spearman": 0.1393,
+            "ndcg@10": 0.391,
+            "mae": 2.3299,
+            "rmse": 3.3784,
+            "top10_overlap": 0.1292,
+            "captain_in_top10": 0.125,
+            "mean_pred": 2.6687,
+            "mean_actual": 3.8326,
+            "gameweeks": 24,
+            "rows": 4905
+          }
+        },
+        "openfpl": {
+          "all": {
+            "obj": 0.5072,
+            "spearman": 0.7006,
+            "ndcg@10": 0.3137,
+            "mae": 1.1726,
+            "rmse": 2.0148,
+            "top10_overlap": 0.1083,
+            "captain_in_top10": 0.125,
+            "mean_pred": 1.3778,
+            "mean_actual": 1.2115,
+            "gameweeks": 24,
+            "rows": 17927
+          },
+          "starters": {
+            "obj": 0.259,
+            "spearman": 0.1375,
+            "ndcg@10": 0.3806,
+            "mae": 2.3034,
+            "rmse": 3.3372,
+            "top10_overlap": 0.1333,
+            "captain_in_top10": 0.1667,
+            "mean_pred": 2.7895,
+            "mean_actual": 3.8326,
+            "gameweeks": 24,
+            "rows": 4905
+          }
+        },
+        "last_five": {
+          "all": {
+            "obj": 0.4883,
+            "spearman": 0.6955,
+            "ndcg@10": 0.2811,
+            "mae": 1.1119,
+            "rmse": 2.176,
+            "top10_overlap": 0.0833,
+            "captain_in_top10": 0.2083,
+            "mean_pred": 1.2198,
+            "mean_actual": 1.2115,
+            "gameweeks": 24,
+            "rows": 17927
+          },
+          "starters": {
+            "obj": 0.1915,
+            "spearman": 0.0466,
+            "ndcg@10": 0.3363,
+            "mae": 2.6473,
+            "rmse": 3.6438,
+            "top10_overlap": 0.1,
+            "captain_in_top10": 0.25,
+            "mean_pred": 2.9527,
+            "mean_actual": 3.8326,
+            "gameweeks": 24,
+            "rows": 4905
+          }
+        }
+      }
+    },
+    "price": {
+      "label": "Player price",
+      "kind": "rank_only",
+      "note": "Market-cost sanity check; error metrics are invalid because price is not points.",
+      "rows": 18173,
+      "coverage": 1.0,
+      "gameweeks": 24,
+      "results": {
+        "dastan": {
+          "all": {
+            "obj": 0.556,
+            "spearman": 0.7533,
+            "ndcg@10": 0.3586,
+            "top10_overlap": 0.1167,
+            "captain_in_top10": 0.125,
+            "gameweeks": 24,
+            "rows": 18173
+          },
+          "starters": {
+            "obj": 0.2643,
+            "spearman": 0.1392,
+            "ndcg@10": 0.3893,
+            "top10_overlap": 0.125,
+            "captain_in_top10": 0.125,
+            "gameweeks": 24,
+            "rows": 4938
+          }
+        },
+        "openfpl": {
+          "all": {
+            "obj": 0.5044,
+            "spearman": 0.6961,
+            "ndcg@10": 0.3128,
+            "top10_overlap": 0.1083,
+            "captain_in_top10": 0.125,
+            "gameweeks": 24,
+            "rows": 18173
+          },
+          "starters": {
+            "obj": 0.2564,
+            "spearman": 0.1334,
+            "ndcg@10": 0.3794,
+            "top10_overlap": 0.1333,
+            "captain_in_top10": 0.1667,
+            "gameweeks": 24,
+            "rows": 4938
+          }
+        },
+        "price": {
+          "all": {
+            "obj": 0.3382,
+            "spearman": 0.4122,
+            "ndcg@10": 0.2643,
+            "top10_overlap": 0.0875,
+            "captain_in_top10": 0.2083,
+            "gameweeks": 24,
+            "rows": 18173
+          },
+          "starters": {
+            "obj": 0.2749,
+            "spearman": 0.1612,
+            "ndcg@10": 0.3886,
+            "top10_overlap": 0.1417,
+            "captain_in_top10": 0.2083,
+            "gameweeks": 24,
+            "rows": 4938
+          }
+        }
+      }
+    }
+  },
+  "return_bands": {
+    "protocol": "OpenFPL one-gameweek return categories; RMSE/MAE are pooled within each category",
+    "overall": {
+      "zeros": {
+        "definition": "0 minutes (normally 0 points; includes scoring corrections)",
+        "rows": 10902,
+        "results": {
+          "dastan": {
+            "rows": 10902,
+            "mae": 0.284,
+            "rmse": 0.5964,
+            "bias": 0.284
+          },
+          "openfpl": {
+            "rows": 10902,
+            "mae": 0.5945,
+            "rmse": 0.9638,
+            "bias": 0.5945
+          }
+        }
+      },
+      "blanks": {
+        "definition": "played and scored at most 2 points",
+        "rows": 4562,
+        "results": {
+          "dastan": {
+            "rows": 4562,
+            "mae": 1.094,
+            "rmse": 1.3915,
+            "bias": 0.8859
+          },
+          "openfpl": {
+            "rows": 4562,
+            "mae": 1.2406,
+            "rmse": 1.5181,
+            "bias": 1.0886
+          }
+        }
+      },
+      "tickers": {
+        "definition": "scored 3 or 4 points",
+        "rows": 1112,
+        "results": {
+          "dastan": {
+            "rows": 1112,
+            "mae": 1.1794,
+            "rmse": 1.4567,
+            "bias": -0.8776
+          },
+          "openfpl": {
+            "rows": 1112,
+            "mae": 1.0236,
+            "rmse": 1.3043,
+            "bias": -0.6874
+          }
+        }
+      },
+      "haulers": {
+        "definition": "scored at least 5 points",
+        "rows": 1597,
+        "results": {
+          "dastan": {
+            "rows": 1597,
+            "mae": 5.0067,
+            "rmse": 5.7391,
+            "bias": -5.0047
+          },
+          "openfpl": {
+            "rows": 1597,
+            "mae": 4.9356,
+            "rmse": 5.6751,
+            "bias": -4.9328
+          }
+        }
+      }
+    },
+    "by_position": {
+      "DEF": {
+        "zeros": {
+          "definition": "0 minutes (normally 0 points; includes scoring corrections)",
+          "rows": 3475,
+          "results": {
+            "dastan": {
+              "rows": 3475,
+              "mae": 0.3156,
+              "rmse": 0.6197,
+              "bias": 0.3156
+            },
+            "openfpl": {
+              "rows": 3475,
+              "mae": 0.6248,
+              "rmse": 0.9311,
+              "bias": 0.6248
+            }
+          }
+        },
+        "blanks": {
+          "definition": "played and scored at most 2 points",
+          "rows": 1529,
+          "results": {
+            "dastan": {
+              "rows": 1529,
+              "mae": 1.0826,
+              "rmse": 1.3684,
+              "bias": 0.8336
+            },
+            "openfpl": {
+              "rows": 1529,
+              "mae": 1.1933,
+              "rmse": 1.4918,
+              "bias": 1.0192
+            }
+          }
+        },
+        "tickers": {
+          "definition": "scored 3 or 4 points",
+          "rows": 348,
+          "results": {
+            "dastan": {
+              "rows": 348,
+              "mae": 1.3526,
+              "rmse": 1.6352,
+              "bias": -1.3143
+            },
+            "openfpl": {
+              "rows": 348,
+              "mae": 1.2241,
+              "rmse": 1.5272,
+              "bias": -1.1678
+            }
+          }
+        },
+        "haulers": {
+          "definition": "scored at least 5 points",
+          "rows": 637,
+          "results": {
+            "dastan": {
+              "rows": 637,
+              "mae": 5.1543,
+              "rmse": 5.8629,
+              "bias": -5.1543
+            },
+            "openfpl": {
+              "rows": 637,
+              "mae": 5.0635,
+              "rmse": 5.7841,
+              "bias": -5.0635
+            }
+          }
+        }
+      },
+      "FWD": {
+        "zeros": {
+          "definition": "0 minutes (normally 0 points; includes scoring corrections)",
+          "rows": 1127,
+          "results": {
+            "dastan": {
+              "rows": 1127,
+              "mae": 0.3197,
+              "rmse": 0.5641,
+              "bias": 0.3197
+            },
+            "openfpl": {
+              "rows": 1127,
+              "mae": 0.5787,
+              "rmse": 0.8528,
+              "bias": 0.5787
+            }
+          }
+        },
+        "blanks": {
+          "definition": "played and scored at most 2 points",
+          "rows": 638,
+          "results": {
+            "dastan": {
+              "rows": 638,
+              "mae": 1.1734,
+              "rmse": 1.4651,
+              "bias": 0.9813
+            },
+            "openfpl": {
+              "rows": 638,
+              "mae": 1.0629,
+              "rmse": 1.291,
+              "bias": 0.8587
+            }
+          }
+        },
+        "tickers": {
+          "definition": "scored 3 or 4 points",
+          "rows": 25,
+          "results": {
+            "dastan": {
+              "rows": 25,
+              "mae": 1.6597,
+              "rmse": 1.9582,
+              "bias": -1.4022
+            },
+            "openfpl": {
+              "rows": 25,
+              "mae": 1.6367,
+              "rmse": 1.8877,
+              "bias": -1.454
+            }
+          }
+        },
+        "haulers": {
+          "definition": "scored at least 5 points",
+          "rows": 194,
+          "results": {
+            "dastan": {
+              "rows": 194,
+              "mae": 4.8715,
+              "rmse": 5.5913,
+              "bias": -4.8715
+            },
+            "openfpl": {
+              "rows": 194,
+              "mae": 5.1343,
+              "rmse": 5.839,
+              "bias": -5.1343
+            }
+          }
+        }
+      },
+      "GKP": {
+        "zeros": {
+          "definition": "0 minutes (normally 0 points; includes scoring corrections)",
+          "rows": 1608,
+          "results": {
+            "dastan": {
+              "rows": 1608,
+              "mae": 0.1353,
+              "rmse": 0.3959,
+              "bias": 0.1353
+            },
+            "openfpl": {
+              "rows": 1608,
+              "mae": 0.1678,
+              "rmse": 0.4378,
+              "bias": 0.1678
+            }
+          }
+        },
+        "blanks": {
+          "definition": "played and scored at most 2 points",
+          "rows": 279,
+          "results": {
+            "dastan": {
+              "rows": 279,
+              "mae": 1.549,
+              "rmse": 1.7273,
+              "bias": 1.389
+            },
+            "openfpl": {
+              "rows": 279,
+              "mae": 1.4168,
+              "rmse": 1.6199,
+              "bias": 1.2213
+            }
+          }
+        },
+        "tickers": {
+          "definition": "scored 3 or 4 points",
+          "rows": 75,
+          "results": {
+            "dastan": {
+              "rows": 75,
+              "mae": 0.5727,
+              "rmse": 0.7953,
+              "bias": -0.0766
+            },
+            "openfpl": {
+              "rows": 75,
+              "mae": 0.579,
+              "rmse": 0.8443,
+              "bias": -0.2351
+            }
+          }
+        },
+        "haulers": {
+          "definition": "scored at least 5 points",
+          "rows": 131,
+          "results": {
+            "dastan": {
+              "rows": 131,
+              "mae": 4.1627,
+              "rmse": 4.6449,
+              "bias": -4.1627
+            },
+            "openfpl": {
+              "rows": 131,
+              "mae": 4.3657,
+              "rmse": 4.8356,
+              "bias": -4.3657
+            }
+          }
+        }
+      },
+      "MID": {
+        "zeros": {
+          "definition": "0 minutes (normally 0 points; includes scoring corrections)",
+          "rows": 4692,
+          "results": {
+            "dastan": {
+              "rows": 4692,
+              "mae": 0.3029,
+              "rmse": 0.6418,
+              "bias": 0.3029
+            },
+            "openfpl": {
+              "rows": 4692,
+              "mae": 0.7221,
+              "rmse": 1.1295,
+              "bias": 0.7221
+            }
+          }
+        },
+        "blanks": {
+          "definition": "played and scored at most 2 points",
+          "rows": 2116,
+          "results": {
+            "dastan": {
+              "rows": 2116,
+              "mae": 1.0184,
+              "rmse": 1.3346,
+              "bias": 0.8287
+            },
+            "openfpl": {
+              "rows": 2116,
+              "mae": 1.3051,
+              "rmse": 1.5849,
+              "bias": 1.1905
+            }
+          }
+        },
+        "tickers": {
+          "definition": "scored 3 or 4 points",
+          "rows": 664,
+          "results": {
+            "dastan": {
+              "rows": 664,
+              "mae": 1.1391,
+              "rmse": 1.3915,
+              "bias": -0.7195
+            },
+            "openfpl": {
+              "rows": 664,
+              "mae": 0.9456,
+              "rmse": 1.1882,
+              "bias": -0.4578
+            }
+          }
+        },
+        "haulers": {
+          "definition": "scored at least 5 points",
+          "rows": 635,
+          "results": {
+            "dastan": {
+              "rows": 635,
+              "mae": 5.074,
+              "rmse": 5.8611,
+              "bias": -5.0691
+            },
+            "openfpl": {
+              "rows": 635,
+              "mae": 4.8643,
+              "rmse": 5.6743,
+              "bias": -4.8573
+            }
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "The OpenFPL comparison uses stored predictions and cannot measure later OpenFPL changes.",
+    "The bootstrap interval captures gameweek variation with fitted predictions held fixed; it is not a training-seed confidence interval.",
+    "This is a one-gameweek forecast benchmark. Two- and three-gameweek horizons are not claimed.",
+    "FPL Review is not included because synchronized proprietary predictions for these rows are unavailable."
+  ]
+}

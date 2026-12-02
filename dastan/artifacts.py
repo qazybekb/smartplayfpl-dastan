@@ -1,4 +1,16 @@
-"""Validate and fingerprint the complete public Dastan model contract."""
+"""Validate and fingerprint the public Dastan model contract.
+
+    python -m dastan.artifacts
+
+Release 1.3.0 ships A5: 111 model files, ``a4r_meta.json`` and ``config.json`` in
+``models/a5``, with the SHA-256 of each in ``models/a5/manifest.json``. That directory
+is a byte-for-byte copy of production's ``python/ml/model/artifacts/dastan_a5`` at the
+commit ``models/release.json`` names. Four further files in ``models/`` are needed to
+retrain, not to predict: the 392 base features in order (``feature_cols.json``), the
+v12 baseline's features (``core_feature_cols.json``), the XGBoost hyperparameters of
+the A4R member (``hyperparameters.json``) and the tuning decision behind them
+(``tuned_params.json``).
+"""
 
 from __future__ import annotations
 
@@ -10,44 +22,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import __version__
-from .model import MISSING_POLICIES, POSITIONS
-from .rebuild import v14_features
+from .serving import load_a5_config, verify_manifest
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
-MANIFEST = MODELS / "artifact_manifest.json"
-
-
-def head_files() -> list[str]:
-    names: list[str] = []
-    for pos in POSITIONS:
-        names.extend(
-            [
-                f"p60_{pos}.json",
-                f"non60_{pos}.json",
-                f"bucket_{pos}.json",
-                *(f"bucketreg_{pos}_{bucket}.json" for bucket in range(4)),
-                f"direct_{pos}.json",
-            ]
-        )
-    return names
-
-
-RUNTIME_FILES = [
-    *head_files(),
+A5_DIR = MODELS / "a5"
+RELEASE = MODELS / "release.json"
+RETRAINING_FILES = (
     "feature_cols.json",
-    "bucket_calibration.json",
-    "minutes_calibration.json",
-    "blend.json",
-    "train_metadata.json",
+    "core_feature_cols.json",
+    "hyperparameters.json",
     "tuned_params.json",
-]
-PUBLIC_TRAINING_FILES = ["core_feature_cols.json", "hyperparameters.json"]
-RELEASE_FILES = sorted([*RUNTIME_FILES, *PUBLIC_TRAINING_FILES])
+)
 PRODUCTION_REPOSITORY = "qazybekb/smartplayfplv2"
-PRODUCTION_ARTIFACT_DIRECTORY = "python/ml/model/artifacts/dastan_production"
-BASE_FEATURE_COUNT = 286   # the v13 features
-FEATURE_COUNT = BASE_FEATURE_COUNT + len(v14_features.V14_COLUMNS)   # 392
+PRODUCTION_ARTIFACT_DIRECTORY = "python/ml/model/artifacts/dastan_a5"
+ARCHITECTURE = "a5"
 PUBLIC_VERSION = __version__
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
@@ -67,168 +56,111 @@ def validate_production_commit(value: object) -> str:
     return commit
 
 
-def verify_directory(model_dir: Path = MODELS) -> dict:
-    missing = [name for name in RELEASE_FILES if not (model_dir / name).is_file()]
-    if missing:
-        raise RuntimeError(f"Dastan artifact contract is missing: {missing}")
-    features = json.loads((model_dir / "feature_cols.json").read_text(encoding="utf-8"))
-    if len(features) != FEATURE_COUNT or len(features) != len(set(features)):
-        raise RuntimeError(
-            f"feature_cols.json must contain {FEATURE_COUNT} unique ordered features"
-        )
-    if features[BASE_FEATURE_COUNT:] != list(v14_features.V14_COLUMNS):
-        raise RuntimeError("feature_cols.json must end with the 106 A4 columns, in order")
-    blend = json.loads((model_dir / "blend.json").read_text(encoding="utf-8"))
-    weights = blend.get("per_position_direct_weight", {})
-    if set(weights) != set(POSITIONS) or any(
-        not 0.0 <= float(value) <= 1.0 for value in weights.values()
-    ):
-        raise RuntimeError("blend.json has invalid per-position weights")
-    minutes = json.loads(
-        (model_dir / "minutes_calibration.json").read_text(encoding="utf-8")
-    )
-    if set(minutes.get("curve", {})) != set(POSITIONS):
-        raise RuntimeError("minutes calibration does not cover all positions")
-    for pos, curve in minutes["curve"].items():
-        p60 = list(map(float, curve.get("p60", [])))
-        expected = list(map(float, curve.get("e_minutes", [])))
-        p_any = list(map(float, curve.get("p_any", [])))
-        if not p60 or not (len(p60) == len(expected) == len(p_any)):
-            raise RuntimeError(f"{pos} minutes calibration has inconsistent knots")
-        if p60 != sorted(p60) or expected != sorted(expected) or p_any != sorted(p_any):
-            raise RuntimeError(f"{pos} minutes calibration is not monotone")
-        if any(m < 60.0 * p - 1e-3 for p, m in zip(p60, expected)):
-            raise RuntimeError(f"{pos} expected minutes contradict p60")
-        if any(a + 1e-3 < max(p, m / 90.0) for p, m, a in zip(p60, expected, p_any)):
-            raise RuntimeError(f"{pos} p_any contradicts p60/expected minutes")
-    metadata = json.loads((model_dir / "train_metadata.json").read_text(encoding="utf-8"))
-    if metadata.get("model_version") != "dastan":
-        raise RuntimeError("train metadata must declare model_version=dastan")
-    if metadata.get("scenario", {}).get("base_model") != "dastan_production":
-        raise RuntimeError("train metadata is not bound to the promoted base model")
-    if metadata.get("missing_policy") not in MISSING_POLICIES:
-        raise RuntimeError(
-            f"train metadata must declare missing_policy in {MISSING_POLICIES}"
-        )
+def verify_directory(model_dir: Path = A5_DIR) -> dict:
+    """Check one A5 artifacts directory: its manifest, its files and its column contract.
+
+    Raises on a missing, extra or changed file (the manifest check copied from
+    production), and when the base feature list is not the released 392, in order.
+    """
+    manifest = verify_manifest(model_dir)
+    config = load_a5_config(model_dir)
+    released_base = json.loads((MODELS / "feature_cols.json").read_text(encoding="utf-8"))
+    if config["A4_FEATURES"] != released_base:
+        raise RuntimeError("config.json's base features are not models/feature_cols.json, in order")
     return {
-        "files": len(RELEASE_FILES),
-        "runtime_files": len(RUNTIME_FILES),
-        "features": len(features),
-        "target_season": metadata.get("target_season"),
-        "missing_policy": metadata["missing_policy"],
+        "architecture": manifest["model_architecture"],
+        "files": len(manifest["files"]),
+        "model_files": manifest["model_file_count"],
+        "features": manifest["a4r_feature_count"],
+        "lgb_features": manifest["lgb_feature_count"],
+        "missing_policy": manifest["missing_policy"],
+        "seeds": list(config["SEEDS"]),
+        "weights": dict(config["WEIGHTS"]),
     }
 
 
-def build_manifest(
-    model_dir: Path = MODELS, *, production_commit: str | None = None
-) -> dict:
-    summary = verify_directory(model_dir)
+def _mapping_release() -> dict:
+    mapping = json.loads(
+        (ROOT / "data" / "mappings" / "current_manifest.json").read_text(encoding="utf-8")
+    )
+    return {"release_id": mapping["release_id"], "canonical_sha256": mapping["canonical_sha256"]}
+
+
+def build_release(*, production_commit: str | None = None) -> dict:
+    """models/release.json: what this release is and where its weights came from."""
+    summary = verify_directory(A5_DIR)
     if production_commit is None:
-        if MANIFEST.exists():
+        if RELEASE.exists():
             production_commit = str(
-                json.loads(MANIFEST.read_text(encoding="utf-8"))
+                json.loads(RELEASE.read_text(encoding="utf-8"))
                 .get("production_source", {})
                 .get("commit", "")
             )
         if not production_commit:
-            raise RuntimeError("a production commit is required for the first manifest")
+            raise RuntimeError("a production commit is required for the first release record")
     production_commit = validate_production_commit(production_commit)
-    mapping = json.loads(
-        (ROOT / "data" / "mappings" / "current_manifest.json").read_text(
-            encoding="utf-8"
-        )
-    )
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model_version": "dastan",
         "public_version": PUBLIC_VERSION,
+        "architecture": ARCHITECTURE,
         "production_source": {
             "repository": PRODUCTION_REPOSITORY,
             "commit": production_commit,
             "artifact_directory": PRODUCTION_ARTIFACT_DIRECTORY,
-            "equivalence": (
-                "all 38 runtime files are byte-for-byte copies of the production "
-                "artifact contract at this commit"
-            ),
+            "equivalence": "every file in models/a5 is a byte-for-byte copy of the production "
+                           "artifacts directory at this commit",
         },
-        "mapping_release": {
-            "release_id": mapping["release_id"],
-            "canonical_sha256": mapping["canonical_sha256"],
-        },
+        "a5_manifest_sha256": sha256(A5_DIR / "manifest.json"),
         "contract": summary,
-        "files": {
-            name: {
-                "bytes": (model_dir / name).stat().st_size,
-                "sha256": sha256(model_dir / name),
-                "role": "runtime" if name in RUNTIME_FILES else "public_retraining",
-            }
-            for name in RELEASE_FILES
-        },
+        "retraining_files": {name: sha256(MODELS / name) for name in RETRAINING_FILES},
+        "mapping_release": _mapping_release(),
     }
 
 
-def verify_manifest(model_dir: Path = MODELS, manifest_path: Path = MANIFEST) -> dict:
-    summary = verify_directory(model_dir)
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("schema_version") != 1:
-        raise RuntimeError("unsupported model artifact manifest schema")
-    if manifest.get("model_version") != "dastan" or manifest.get(
-        "public_version"
-    ) != PUBLIC_VERSION:
-        raise RuntimeError("artifact manifest has an unexpected release version")
-    production = manifest.get("production_source", {})
-    if production.get("repository") != PRODUCTION_REPOSITORY or production.get(
-        "artifact_directory"
-    ) != PRODUCTION_ARTIFACT_DIRECTORY:
-        raise RuntimeError("artifact manifest points at an unexpected production source")
-    validate_production_commit(production.get("commit"))
-    if manifest.get("contract") != summary:
-        raise RuntimeError("artifact manifest summary differs from the model contract")
-    if set(manifest.get("files", {})) != set(RELEASE_FILES):
-        raise RuntimeError("artifact manifest file set is out of date")
-    for name, expected in manifest["files"].items():
-        expected_role = "runtime" if name in RUNTIME_FILES else "public_retraining"
-        if expected.get("role") != expected_role:
-            raise RuntimeError(f"artifact manifest has the wrong role for {name}")
-        path = model_dir / name
-        if path.stat().st_size != expected.get("bytes") or sha256(path) != expected.get(
-            "sha256"
-        ):
-            raise RuntimeError(f"released model artifact changed: {name}")
-    mapping = json.loads(
-        (ROOT / "data" / "mappings" / "current_manifest.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    if manifest.get("mapping_release") != {
-        "release_id": mapping.get("release_id"),
-        "canonical_sha256": mapping.get("canonical_sha256"),
-    }:
-        raise RuntimeError("model manifest points at a stale operational mapping release")
+def verify_release(release_path: Path = RELEASE) -> dict:
+    """The release record must describe exactly the files that are here."""
+    summary = verify_directory(A5_DIR)
+    release = json.loads(release_path.read_text(encoding="utf-8"))
+    if release.get("schema_version") != 2:
+        raise RuntimeError("unsupported release record schema")
+    if (release.get("model_version") != "dastan" or release.get("public_version") != PUBLIC_VERSION
+            or release.get("architecture") != ARCHITECTURE):
+        raise RuntimeError("release record names a different model or version")
+    source = release.get("production_source", {})
+    if (source.get("repository") != PRODUCTION_REPOSITORY
+            or source.get("artifact_directory") != PRODUCTION_ARTIFACT_DIRECTORY):
+        raise RuntimeError("release record points at an unexpected production source")
+    validate_production_commit(source.get("commit"))
+    if release.get("a5_manifest_sha256") != sha256(A5_DIR / "manifest.json"):
+        raise RuntimeError("models/a5/manifest.json changed since the release record was written")
+    if release.get("contract") != summary:
+        raise RuntimeError("release record summary differs from the model contract")
+    expected = {name: sha256(MODELS / name) for name in RETRAINING_FILES}
+    if release.get("retraining_files") != expected:
+        raise RuntimeError("a retraining file changed since the release record was written")
+    if release.get("mapping_release") != _mapping_release():
+        raise RuntimeError("release record points at a stale operational mapping release")
     return summary
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write-manifest", action="store_true")
+    parser.add_argument("--write-release", action="store_true")
     parser.add_argument("--production-commit")
     args = parser.parse_args()
-    if args.write_manifest:
-        MANIFEST.write_text(
-            json.dumps(
-                build_manifest(production_commit=args.production_commit),
-                indent=2,
-                allow_nan=False,
-            )
-            + "\n",
+    if args.write_release:
+        RELEASE.write_text(
+            json.dumps(build_release(production_commit=args.production_commit), indent=2,
+                       allow_nan=False) + "\n",
             encoding="utf-8",
         )
-        print(f"wrote {MANIFEST}")
-    summary = verify_manifest()
+        print(f"wrote {RELEASE}")
+    summary = verify_release()
     print(
-        f"verified Dastan {summary['files']}-file public contract | "
-        f"{summary['runtime_files']} production files | target {summary['target_season']}"
+        f"verified Dastan {PUBLIC_VERSION} ({summary['architecture']}): {summary['model_files']} model "
+        f"files, {summary['files']} checksums, {summary['features']} features"
     )
     return 0
 

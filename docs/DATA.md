@@ -18,13 +18,13 @@ required. Optional public-source reconstruction code is documented in
 | `data/mappings/fpl_understat_current.csv` | 654 | 57 KB |
 | `docs/walkforward_predictions.parquet` | see `BASELINES.md` | |
 
-## What changed in the A4 data contract
+## The repairs in the frame
 
-The A4 release replaces the frame, extends it to the 2026-27 gameweeks played so far, and
-repairs seven defects of the previous frame. None of them was a bug in a single row; each
-was a systematic bias that the old frame carried into every season it touched.
+The frame runs to the 2026-27 gameweeks played so far and repairs seven defects of the
+earlier frame it replaced. None of them was a bug in a single row; each was a systematic
+bias that the earlier frame carried into every season it touched.
 
-| # | defect in the previous frame | repair | columns affected |
+| # | defect in the earlier frame | repair | columns affected |
 |---|---|---|---|
 | 1 | Understat player matches that Understat never published were counted as **0** xG/xA/shots/key passes/xGChain/xGBuildup before the rolling mean (2025-26 GW24 had no Understat data at all; GW25-38 lacked it for 37-42% of the players who played; 2026-27 lacked GW9-11). 2,613 played matches in total: 1,909 in 2025-26 and 704 in 2026-27 (the frame only flags played matches, so a non-player's missing row is not counted). | uncollected matches are **skipped**: a window averages the matches that were collected, and is missing if none was. `us_player_missing_5` counts them. | 30 `player_{xg,xa,shots,key_passes,xgchain,xgbuildup}_{1,3,5,10,38}` |
 | 2 | Team, opponent and league-rank windows were anchored to each fixture's **kickoff**, not the gameweek deadline: 24% of team-fixture rows saw results from the same gameweek (the table at a Sunday kickoff included Saturday's games). | everything is as of the deadline; opponent features are the opponent's own deadline state. Where Understat has no row (the 2026-27 outage), FPL's own final score moves the table. | 120 `team_*`/`opp_*`, `status_league_rank`, `opp_status_league_rank` |
@@ -42,9 +42,9 @@ yet). They are captures made by SmartPlayFPL's pipeline of the same sources the 
 seasons come from (the FPL API, Understat, the fplcache archive), not rows rebuilt from
 the pinned archive commits; see "The 2026-27 rows" below.
 
-`features.parquet` has 406 columns: the 304 of the previous release plus 102 A4 columns.
+`features.parquet` has 406 columns: the 304 columns of the base release plus 102 added feature columns.
 `dastan.data.load()` joins the pre-deadline artifacts and adds the last 14 columns
-(eight `sig_*`, `ep_next`, `ar_ep_next`, and the four A4 snapshot columns), giving the
+(eight `sig_*`, `ep_next`, `ar_ep_next`, and the four snapshot columns), giving the
 420 columns the models score from. The reviewed dataset behind this frame has SHA-256
 `0df22a1c9149ec8638593d35198f909e0dca7f2ed4c9a9ce7e3f01edce563aff` (the `load()` output,
 row for row).
@@ -72,8 +72,8 @@ Identity columns: `season`, `gameweek`, `fixture`, `fpl_code`, `position`,
 `team_name`, `kickoff_time`. **Player names are not in the frame** — join
 `data/players.csv` on `(season, fpl_code)`.
 Targets: `target_points`, `target_bucket`, `target_minutes_ge60`, `minutes`.
-Features: 392 columns, listed in `models/feature_cols.json` — the 286 of the previous
-release, then the 106 A4 columns in `dastan.rebuild.v14_features.V14_COLUMNS` order.
+Features: 392 columns, listed in `models/feature_cols.json` — the first 286
+columns, then the 106 added columns in `dastan.rebuild.v14_features.V14_COLUMNS` order.
 
 ### Sources
 
@@ -83,7 +83,7 @@ release, then the 106 A4 columns in `dastan.rebuild.v14_features.V14_COLUMNS` or
 | Shots, xG, xA, xGChain, xGBuildup, deep passes, PPDA | Understat |
 | FPL's own xG and xA per player-match | FPL API (published from 2022-23 GW16) |
 | Defensive contributions, CBIT, recoveries, tackles | FPL API (2025-26 onward) |
-| Team ratings, per-90 rates, shares, structural points (A4) | derived from the two rows above; code in `dastan/rebuild/v14_features.py` |
+| Team ratings, per-90 rates, shares, structural points | derived from the two rows above; code in `dastan/rebuild/v14_features.py` |
 | Rolling feature construction | [OpenFPL](https://github.com/daniegr/OpenFPL) (MIT) |
 
 ### `fpl_code`, not `element`
@@ -104,8 +104,8 @@ lookup would not be. Use `team_name` from the frame.
 ### FPL to Understat identities
 
 `data/mappings/fpl_understat_training_snapshot.csv` publishes the exact 1,681-player
-identity snapshot present in the release (117 more than the previous release: the
-2026-27 players Understat covers). It intentionally retains two identities later
+identity snapshot present in the release (including the 2026-27 players
+Understat covers). It intentionally retains two identities later
 confirmed to be wrong. `fpl_understat_training_assignments.csv` records the precise
 season/gameweek intervals in which those IDs were attached to rows; use both artifacts
 for release reconstruction.
@@ -167,8 +167,8 @@ Resulting capture ages:
 
 | artefact | rows | median age before deadline | max | after deadline |
 |---|---|---|---|---|
-| `pre_deadline_ep_next` | 149,368 | 4.4 h | 12.4 h | **0** |
-| `pre_deadline_signals` | 145,177 | 4.4 h | 12.4 h | **0** |
+| `pre_deadline_ep_next` | 149,368 | 4.37 h | 12.4 h | **0** |
+| `pre_deadline_signals` | 145,177 | 4.35 h | 12.4 h | **0** |
 
 The 12.4 h maximum is the 2026-27 GW10 snapshot; every snapshot through 2025-26 is within
 6.2 h of its deadline. The 2026-27 rows alone have a median of 4.5 h.
@@ -196,7 +196,7 @@ Eight fields from the same snapshots. The published artifact starts in 2021-22; 
 | `sig_age_years` | age at the deadline | 30.7% |
 | `sig_days_at_club` | days since joining | 34.7% |
 
-Only the first three (and the A4 columns derived from them, below) are in the model. The
+Only the first three (and the columns derived from them, below) are in the model. The
 rest were measured and rejected — see [FEATURES.md](FEATURES.md).
 
 `sig_has_news` is **99.97% identical** to `sig_status_risk > 0` (38 differing rows in
@@ -205,13 +205,14 @@ carries essentially no independent information.
 
 ### Missing is `-1`, never `0` — and now also flagged
 
-57,393 frame rows carry a genuine `ep_next` of exactly zero — FPL expecting nothing from a
+57,393 of the 170,308 frame rows carry a genuine `ep_next` of exactly zero: a snapshot
+exists (`snap_ep_missing == 0`) and its value is 0.0, FPL expecting nothing from the
 player. Filling absent snapshots with `0` would make those indistinguishable, teaching
 the model that "we have no data" and "FPL expects nothing" are the same event.
 
 `data.load()` fills every joined raw column with `-1`. That sentinel is itself ambiguous:
 2,467 rows carry a genuine `ep_next` of **-1.0**, and for `chance_playing` the value -1
-means both "no snapshot" and "FPL stated nothing". A4 therefore adds four columns, computed
+means both "no snapshot" and "FPL stated nothing". The frame therefore adds four columns, computed
 in `load()` from whether a snapshot exists for the row:
 
 | column | meaning |
@@ -220,11 +221,14 @@ in `load()` from whether a snapshot exists for the row:
 | `ep_next_clean` | `ep_next`, missing where there is no snapshot, so a real -1.0 survives |
 | `sig_chance_playing_clean` | 100 when FPL is silent and the player is available, the stated chance otherwise, missing where there is no snapshot |
 
-**Missing values are not zero-filled when the model reads them.** The released weights
-were trained with missing values kept as NaN, and the release declares it
-(`models/train_metadata.json`: `"missing_policy": "nan"`). `dastan.model.design_matrix`
-is the single place that applies the policy; `Dastan` reads it from the metadata so a
-v13-style (zero-fill) artifact set would still score the way it was trained.
+**Missing values are not zero-filled when the models read them.** Every member of the
+released model was trained with missing values kept as NaN, and the release declares it
+(`missing_policy` is `nan` in `models/a5/manifest.json`; `dastan.predictor.Dastan`
+applies it). `dastan.model.design_matrix` is the single place that turns a frame into an
+XGBoost matrix under a policy. Release 1.3.0 adds no data: its 11 ownership and price
+features are computed from columns already in the frame
+(`dastan.a5.add_features`, [FEATURES.md](FEATURES.md)), and `dastan.a5.load()` returns
+that frame with those 11 features and four position flags added.
 
 ---
 
@@ -258,7 +262,7 @@ snapshot rows record `source = Randdalf/fplcache` and a `snapshot_path`). They a
 published under the same provenance rule as every earlier row (named `is_next`, matching
 deadline, captured before it; no row is after its deadline).
 
-No new third-party source is introduced by the A4 data: nothing in the frame comes from a
+No new third-party source is introduced by this data: nothing in the frame comes from a
 bookmaker, odds feed or any provider other than the three above.
 
 What is **not** claimed: that the 2026-27 rows can be rebuilt byte-for-byte from the

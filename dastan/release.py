@@ -275,44 +275,49 @@ def register_release(
 
 
 def promote(source: Path, production_commit: str, *, apply: bool = False) -> None:
+    """Copy production's A5 artifacts directory into models/a5 and stamp models/release.json.
+
+    ``source`` is production's python/ml/model/artifacts/dastan_a5 at ``production_commit``.
+    It is verified against its own manifest first; the copy is staged and swapped in
+    atomically, then the whole public contract is verified again.
+    """
     source = source.resolve()
     summary = artifacts.verify_directory(source)
-    changes = []
-    for name in artifacts.RELEASE_FILES:
-        target = artifacts.MODELS / name
-        if not target.exists() or _sha256(source / name) != _sha256(target):
-            changes.append(name)
-    print(
-        f"validated {summary['files']}-file candidate for {summary['target_season']}; "
-        f"{len(changes)} files differ from the public release"
-    )
+    names = sorted(json.loads((source / "manifest.json").read_text(encoding="utf-8"))["files"])
+    names.append("manifest.json")
+    target_dir = artifacts.A5_DIR
+    changes = [name for name in names
+               if not (target_dir / name).exists() or _sha256(source / name) != _sha256(target_dir / name)]
+    print(f"validated the {summary['model_files']}-model A5 directory; "
+          f"{len(changes)} of {len(names)} files differ from the public release")
     if not apply:
         print("preview only; rerun promote with --apply after reviewing evaluation evidence")
         return
 
-    stage = Path(tempfile.mkdtemp(prefix=".models-stage-", dir=artifacts.ROOT))
-    backup = artifacts.ROOT / ".models-backup"
+    stage = Path(tempfile.mkdtemp(prefix=".a5-stage-", dir=artifacts.MODELS))
+    backup = artifacts.MODELS / ".a5-backup"
     if backup.exists():
         raise RuntimeError(f"stale promotion backup exists: {backup}")
     try:
-        for name in artifacts.RELEASE_FILES:
+        for name in names:
             shutil.copy2(source / name, stage / name)
-        manifest = artifacts.build_manifest(stage, production_commit=production_commit)
-        (stage / artifacts.MANIFEST.name).write_text(
-            json.dumps(manifest, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-        )
-        os.replace(artifacts.MODELS, backup)
+        artifacts.verify_directory(stage)
+        if target_dir.exists():
+            os.replace(target_dir, backup)
         try:
-            os.replace(stage, artifacts.MODELS)
+            os.replace(stage, target_dir)
         except Exception:
-            os.replace(backup, artifacts.MODELS)
+            if backup.exists():
+                os.replace(backup, target_dir)
             raise
-        shutil.rmtree(backup)
+        if backup.exists():
+            shutil.rmtree(backup)
     finally:
         if stage.exists():
             shutil.rmtree(stage)
-    artifacts.verify_manifest()
-    print(f"promoted public Dastan contract from production commit {production_commit}")
+    _atomic_json(artifacts.RELEASE, artifacts.build_release(production_commit=production_commit))
+    artifacts.verify_release()
+    print(f"promoted A5 from production commit {production_commit}")
 
 
 def _plan_from_args(args: argparse.Namespace) -> seasons.RetrainingPlan:

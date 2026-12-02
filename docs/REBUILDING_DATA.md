@@ -5,14 +5,15 @@ Dastan supports two different reproducibility checks:
 1. **Release verification** hashes the checked-in artifacts and validates their keys,
    shapes, deadline rules, and identity derivations. It is offline and exact.
 2. **Source reconstruction** downloads provider-level inputs, rebuilds the canonical
-   joins and 406-column A4 frame, and compares the candidate with the release. Raw
+   joins and 406-column frame, and compares the candidate with the release. Raw
    Understat responses can change after statistical corrections, so this check reports
    drift instead of pretending a later download is byte-identical. The reconstruction
    covers the six completed seasons: the 2026-27 rows are first-party captures
    ([`DATA.md`](DATA.md) §4), not something the pinned archives can regenerate.
 
-Model retraining itself remains `python -m dastan.reproduce` and starts from the exact
-checked-in frame.
+Model retraining itself remains `python -m dastan.reproduce` (all four members of release
+1.3.0) and starts from the exact checked-in frame; the 11 ownership and price features
+are computed from it by `dastan.a5.add_features` and need no new source.
 
 ## Setup
 
@@ -109,7 +110,7 @@ The reconstruction performs these steps:
    FPL deadline. Team, opponent and league-rank windows are then **recomputed as of the
    deadline** (`apply_deadline_team_state`): the OpenFPL-style kickoff-anchored join is
    used only to carry the columns through.
-8. Add the 102 frame-level A4 features (`dastan/rebuild/v14_frame.add_v14_features`,
+8. Add the 102 frame-level features (`dastan/rebuild/v14_frame.add_v14_features`,
    arithmetic in `dastan/rebuild/v14_features.py`). It verifies that the frozen position
    priors still equal what this frame's 2020-24 seasons fit, and refuses to continue if
    they do not.
@@ -117,13 +118,13 @@ The reconstruction performs these steps:
    `is_next`, agree on its deadline, and were captured before the deadline with a
    five-minute safety buffer.
 
-**What was and was not re-run for A4.** The previous release's full-reconstruction
+**What was and was not re-run for this frame.** The earlier full-reconstruction
 smoke test (all 163,072 keys, 4,560 EPL team-match rows, 142,173 `ep_next` rows, 137,982
-signal rows) was not repeated end to end for A4: it downloads the whole pinned archive
+signal rows) was not repeated end to end for this frame: it downloads the whole pinned archive
 and Understat fallbacks, and the repaired columns depend on Understat gaps that the
 archive may fill differently. What *was* checked, from the raw inputs behind the release:
 
-- `compute_v14_features` reproduces all 102 frame-level A4 columns of the released frame
+- `compute_v14_features` reproduces all 102 frame-level columns of the released frame
   (value agreement within 1e-9 and an identical missing pattern) from FPL's per-match xG,
   the Understat team matches, and the frame's own release windows; the frozen priors
   equal what the frame's 2020-24 seasons fit;

@@ -6,10 +6,13 @@ player-gameweek rows. Ranking metrics are calculated within each gameweek and
 then averaged.
 
 ```bash
-python -m dastan.benchmark_baselines --seeds 3 --n-jobs 8
+python -m dastan.benchmark_baselines --n-jobs 8
 ```
 
-Scope: **24 gameweeks, 17,622 player-gameweeks**.
+Scope: **24 gameweeks, 17,622 player-gameweeks**, 2024-25 GW15-38 in three non-overlapping eight-GW blocks.
+A5's design was chosen partly on these blocks, so they are development data,
+not a fully independent test. The 2025-26 blocks in
+[`evaluation.json`](evaluation.json) were held out until A5's design was frozen.
 
 ## FPL's projection
 
@@ -21,22 +24,22 @@ drops every column derived from the projection (`ar_ep_next`, `ep_next_clean`,
 
 | cohort | forecast | rows | objective | Spearman | NDCG@10 | MAE | RMSE |
 |---|---|---:|---:|---:|---:|---:|---:|
-| all | **Dastan** | 17,307 | 0.6124 | 0.7481 | 0.4768 | 0.932 | 1.852 |
-| all | **Dastan without `ep_next`** | 17,307 | 0.6105 | 0.7471 | 0.4739 | 0.936 | 1.851 |
+| all | **Dastan** | 17,307 | 0.6185 | 0.7496 | 0.4873 | 0.918 | 1.848 |
+| all | **Dastan without `ep_next`** | 17,307 | 0.6194 | 0.7497 | 0.4891 | 0.917 | 1.848 |
 | all | **FPL `ep_next`** | 17,307 | 0.5321 | 0.6696 | 0.3946 | 1.070 | 2.090 |
-| starters | **Dastan** | 4,835 | 0.4045 | 0.2977 | 0.5113 | 2.162 | 3.156 |
-| starters | **Dastan without `ep_next`** | 4,835 | 0.4029 | 0.2992 | 0.5067 | 2.160 | 3.153 |
+| starters | **Dastan** | 4,835 | 0.4066 | 0.3006 | 0.5125 | 2.164 | 3.143 |
+| starters | **Dastan without `ep_next`** | 4,835 | 0.4083 | 0.3013 | 0.5152 | 2.163 | 3.143 |
 | starters | **FPL `ep_next`** | 4,835 | 0.3139 | 0.2071 | 0.4207 | 2.546 | 3.523 |
 
 Paired-gameweek bootstrap (95%): objective advantage
-**+0.0562 to +0.1042**; MAE reduction
-**0.118 to 0.158 points**. This interval resamples the
+**+0.0640 to +0.1093**; MAE reduction
+**0.133 to 0.172 points**. This interval resamples the
 24 test gameweeks; it does not add another layer of model-seed uncertainty.
 
 Removing `ep_next` still leaves an objective advantage of
-**+0.0784** over FPL. Adding the feature
+**+0.0873** over FPL. Adding the feature
 back changes Dastan's objective by only
-**+0.0019**; see the JSON report for its
+**-0.0010**; see the JSON report for its
 paired interval and error metrics.
 
 ## Public baselines
@@ -46,10 +49,10 @@ points forecast, so point-error metrics do not apply.
 
 | baseline | coverage | Dastan objective | baseline objective | advantage | baseline MAE |
 |---|---:|---:|---:|---:|---:|
-| FPL ep_next | 17,307/17,622 (98.2%) | 0.6124 | 0.5321 | +0.0803 | 1.070 |
-| Last appearance points | 17,547/17,622 (99.6%) | 0.6119 | 0.4977 | +0.1142 | 1.122 |
-| Last-5 appearance mean | 17,547/17,622 (99.6%) | 0.6119 | 0.5317 | +0.0802 | 1.025 |
-| Price | 17,622/17,622 (100.0%) | 0.6117 | 0.3571 | +0.2546 | n/a |
+| FPL ep_next | 17,307/17,622 (98.2%) | 0.6185 | 0.5321 | +0.0864 | 1.070 |
+| Last appearance points | 17,547/17,622 (99.6%) | 0.6180 | 0.4977 | +0.1203 | 1.122 |
+| Last-5 appearance mean | 17,547/17,622 (99.6%) | 0.6180 | 0.5317 | +0.0863 | 1.025 |
+| Price | 17,622/17,622 (100.0%) | 0.6178 | 0.3571 | +0.2607 | n/a |
 
 ## Participation
 
@@ -59,7 +62,7 @@ calibration and sharpness. AUC is not classification accuracy.
 
 | AUC | Brier | 60-minute base rate |
 |---:|---:|---:|
-| 0.9537 | 0.0769 | 27.6% |
+| 0.9547 | 0.0761 | 27.6% |
 
 ## Error sanity check
 
@@ -69,7 +72,7 @@ it cannot rank players and therefore has no Spearman or NDCG score.
 
 | forecast | rows | MAE | RMSE |
 |---|---:|---:|---:|
-| Dastan | 17,622 | 0.920 | 1.843 |
+| Dastan | 17,622 | 0.905 | 1.839 |
 | Always zero | 17,622 | 1.145 | 2.605 |
 
 ## OpenFPL-style return buckets
@@ -81,10 +84,10 @@ directly comparable with OpenFPL's paper tables.
 
 | actual outcome | rows | Dastan RMSE (MAE) | FPL `ep_next` RMSE (MAE) |
 |---|---:|---:|---:|
-| Zeros | 10,181 | 0.640 (0.290) | 0.740 (0.300) |
-| Blanks | 4,979 | 1.407 (1.074) | 2.034 (1.443) |
-| Tickers | 645 | 1.426 (1.106) | 2.290 (1.771) |
-| Haulers | 1,502 | 5.438 (4.730) | 5.572 (4.770) |
+| Zeros | 10,181 | 0.644 (0.261) | 0.740 (0.300) |
+| Blanks | 4,979 | 1.448 (1.102) | 2.034 (1.443) |
+| Tickers | 645 | 1.448 (1.134) | 2.290 (1.771) |
+| Haulers | 1,502 | 5.383 (4.664) | 5.572 (4.770) |
 
 ## Error by position
 
@@ -92,24 +95,24 @@ This is the same paired `ep_next` sample, split by the player's FPL position.
 
 | position | rows | Dastan RMSE (MAE) | FPL `ep_next` RMSE (MAE) |
 |---|---:|---:|---:|
-| GKP | 1,775 | 1.579 (0.723) | 1.826 (0.936) |
-| DEF | 5,853 | 1.809 (0.946) | 2.008 (1.067) |
-| MID | 7,760 | 1.898 (0.935) | 2.159 (1.089) |
-| FWD | 1,919 | 2.069 (1.069) | 2.340 (1.138) |
+| GKP | 1,775 | 1.574 (0.699) | 1.826 (0.936) |
+| DEF | 5,853 | 1.800 (0.943) | 2.008 (1.067) |
+| MID | 7,760 | 1.905 (0.921) | 2.159 (1.089) |
+| FWD | 1,919 | 2.045 (1.029) | 2.340 (1.138) |
 
 ## Limits of comparison
 
-- Eligibility for the `ep_next` comparison is unchanged from the previous release:
-  exactly `-1` is treated as a missing forecast. The A4 snapshot flags show that 252 of
-  the 315 excluded clean-block rows carry a genuine `-1.0` forecast, so FPL's coverage
-  here is slightly understated rather than flattered.
+- In the `ep_next` comparison, exactly `-1` is treated as a missing forecast. The
+  snapshot flags show that 252 of the 315 excluded rows in these blocks carry a genuine
+  `-1.0` forecast, so FPL's coverage here is slightly understated rather than flattered.
 - The public benchmark is one gameweek ahead. Historical two- and three-gameweek
   pre-deadline forecasts were not captured, so no multi-horizon claim is made.
 - FPL Review is not included. A fair comparison requires licensed forecasts
   captured before the same deadlines; OpenFPL's paper values use a different test
   window and cannot be pasted beside Dastan's numbers.
-- The separate OpenFPL head-to-head retrains both methods under OpenFPL's published
-  regime and scores 18,173 identical rows. See `openfpl_benchmark.json`.
+- The separate OpenFPL head-to-head retrains Dastan under OpenFPL's published regime
+  and scores it against OpenFPL's stored predictions on 18,173 identical rows. See
+  `openfpl_benchmark.json`.
 
 The machine-readable source is [`baseline_benchmark.json`](baseline_benchmark.json),
 and the retained predictions are
